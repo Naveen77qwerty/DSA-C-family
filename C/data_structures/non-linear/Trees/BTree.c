@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define T 3 // Minimum degree (max keys = 2T-1, min keys = T-1)
+#define T 3
 
 struct BTreeNode {
   int keys[2 * T - 1];

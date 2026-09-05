@@ -21,7 +21,7 @@ class RedBlackTree
 {
 private:
     Node *root;
-    Node *nil; // sentinel: always BLACK, stands in for every leaf/nullptr
+    Node *nil;
 
     void leftRotate(Node *x)
     {
@@ -259,7 +259,7 @@ public:
                 x = x->right;
             else
             {
-                delete z; // duplicate key, nothing to insert
+                delete z;
                 return;
             }
         }

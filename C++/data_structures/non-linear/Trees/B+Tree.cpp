@@ -1,14 +1,14 @@
 #include <iostream>
 using namespace std;
 
-const int ORDER = 4; // Max children per internal node (max keys = ORDER-1)
+const int ORDER = 4;
 
 class BPlusTreeNode
 {
 public:
     int keys[ORDER - 1];
-    BPlusTreeNode *children[ORDER]; // used by internal nodes
-    BPlusTreeNode *next;            // leaf chain, used by leaf nodes
+    BPlusTreeNode *children[ORDER];
+    BPlusTreeNode *next;
     int numKeys;
     bool isLeaf;
 
@@ -82,9 +82,6 @@ private:
         return right;
     }
 
-    // Recursively inserts `key` into the subtree rooted at `node`. If `node`
-    // overflows, splits it and reports the promoted key/child pair via
-    // `promotedKey` / `promotedRight` (returns true when a promotion happened).
     bool insertRec(BPlusTreeNode *node, int key, int &promotedKey, BPlusTreeNode *&promotedRight)
     {
         if (node->isLeaf)
@@ -180,7 +177,6 @@ public:
         return false;
     }
 
-    // In-order traversal following the leaf chain, which holds every key.
     void traverseLeaves()
     {
         if (root == nullptr)

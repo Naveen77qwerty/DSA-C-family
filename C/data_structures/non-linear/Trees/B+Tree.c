@@ -2,12 +2,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define ORDER 4 // Max children per internal node (max keys = ORDER-1)
+#define ORDER 4
 
 struct BPlusTreeNode {
   int keys[ORDER - 1];
-  struct BPlusTreeNode *children[ORDER]; // used by internal nodes
-  struct BPlusTreeNode *next;            // leaf chain, used by leaf nodes
+  struct BPlusTreeNode *children[ORDER];
+  struct BPlusTreeNode *next;
   int numKeys;
   bool isLeaf;
 };
@@ -45,8 +45,6 @@ bool search(struct BPlusTreeNode *root, int key) {
   return false;
 }
 
-// Inserts `key` (with right child `right`) into `node`, which is known to
-// have room. Assumes `node` is an internal node.
 void insertIntoNode(struct BPlusTreeNode *node, int index, int key,
                      struct BPlusTreeNode *right) {
   for (int i = node->numKeys; i > index; i--)
@@ -90,10 +88,6 @@ struct BPlusTreeNode *splitLeaf(struct BPlusTreeNode *leaf) {
   return right;
 }
 
-// Recursively inserts `key` into the subtree rooted at `node`, which sits on
-// the path found for `key`. If `node` overflows, splits it and reports the
-// key/child pair that must be pushed up to the caller via `promotedKey` /
-// `promotedRight` (returns true when a promotion happened).
 bool insertRec(struct BPlusTreeNode *node, int key, int *promotedKey,
                struct BPlusTreeNode **promotedRight) {
   if (node->isLeaf) {
@@ -159,7 +153,6 @@ struct BPlusTreeNode *insert(struct BPlusTreeNode *root, int key) {
   return root;
 }
 
-// In-order traversal following the leaf chain, which holds every key.
 void traverseLeaves(struct BPlusTreeNode *root) {
   if (root == NULL)
     return;

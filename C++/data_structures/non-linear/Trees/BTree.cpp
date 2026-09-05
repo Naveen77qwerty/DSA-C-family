@@ -1,7 +1,7 @@
 #include <iostream>
 using namespace std;
 
-const int T = 3; // Minimum degree (max keys = 2T-1, min keys = T-1)
+const int T = 3;
 
 class BTreeNode
 {

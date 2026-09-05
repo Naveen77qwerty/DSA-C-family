@@ -12,7 +12,7 @@ struct Node {
 
 struct RBTree {
   struct Node *root;
-  struct Node *nil; // sentinel: always BLACK, stands in for every leaf/NULL
+  struct Node *nil;
 };
 
 struct RBTree *createTree() {
@@ -120,7 +120,7 @@ void insert(struct RBTree *tree, int data) {
     else if (z->data > x->data)
       x = x->right;
     else {
-      free(z); // duplicate key, nothing to insert
+      free(z);
       return;
     }
   }
