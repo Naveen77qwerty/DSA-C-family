@@ -1,5 +1,4 @@
 #include <iostream>
-#include <queue>
 #include <vector>
 using namespace std;
 
@@ -8,25 +7,9 @@ class Graph
 private:
     int numVertices;
     vector<vector<int>> matrix;
-    vector<bool> visited;
-
-    void resetVisited() { fill(visited.begin(), visited.end(), false); }
-
-    void DFSUtil(int vertex)
-    {
-        visited[vertex] = true;
-        cout << vertex << " ";
-
-        for (int i = 0; i < numVertices; i++)
-            if (matrix[vertex][i] && !visited[i])
-                DFSUtil(i);
-    }
 
 public:
-    Graph(int vertices)
-        : numVertices(vertices),
-          matrix(vertices, vector<int>(vertices, 0)),
-          visited(vertices, false) {}
+    Graph(int vertices) : numVertices(vertices), matrix(vertices, vector<int>(vertices, 0)) {}
 
     void addEdge(int src, int dest)
     {
@@ -44,36 +27,7 @@ public:
         }
     }
 
-    void BFS(int start)
-    {
-        resetVisited();
-        queue<int> q;
+    int getNumVertices() const { return numVertices; }
 
-        visited[start] = true;
-        q.push(start);
-
-        while (!q.empty())
-        {
-            int curr = q.front();
-            q.pop();
-            cout << curr << " ";
-
-            for (int i = 0; i < numVertices; i++)
-            {
-                if (matrix[curr][i] && !visited[i])
-                {
-                    visited[i] = true;
-                    q.push(i);
-                }
-            }
-        }
-        cout << endl;
-    }
-
-    void DFS(int start)
-    {
-        resetVisited();
-        DFSUtil(start);
-        cout << endl;
-    }
+    bool hasEdge(int src, int dest) const { return matrix[src][dest] != 0; }
 };

@@ -1,6 +1,5 @@
 #include <iostream>
 #include <list>
-#include <queue>
 #include <vector>
 using namespace std;
 
@@ -9,22 +8,9 @@ class Graph
 private:
     int numVertices;
     vector<list<int>> adjLists;
-    vector<bool> visited;
-
-    void resetVisited() { fill(visited.begin(), visited.end(), false); }
-
-    void DFSUtil(int vertex)
-    {
-        visited[vertex] = true;
-        cout << vertex << " ";
-
-        for (int neighbor : adjLists[vertex])
-            if (!visited[neighbor])
-                DFSUtil(neighbor);
-    }
 
 public:
-    Graph(int vertices) : numVertices(vertices), adjLists(vertices), visited(vertices, false) {}
+    Graph(int vertices) : numVertices(vertices), adjLists(vertices) {}
 
     void addEdge(int src, int dest)
     {
@@ -43,36 +29,7 @@ public:
         }
     }
 
-    void BFS(int start)
-    {
-        resetVisited();
-        queue<int> q;
+    int getNumVertices() const { return numVertices; }
 
-        visited[start] = true;
-        q.push(start);
-
-        while (!q.empty())
-        {
-            int curr = q.front();
-            q.pop();
-            cout << curr << " ";
-
-            for (int neighbor : adjLists[curr])
-            {
-                if (!visited[neighbor])
-                {
-                    visited[neighbor] = true;
-                    q.push(neighbor);
-                }
-            }
-        }
-        cout << endl;
-    }
-
-    void DFS(int start)
-    {
-        resetVisited();
-        DFSUtil(start);
-        cout << endl;
-    }
+    const list<int> &getAdjList(int vertex) const { return adjLists[vertex]; }
 };
