@@ -1,7 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#include "../../data_structures/non-linear/Graphs/AdjacencyListGraph.c"
+#include "../data_structures/non-linear/Graphs/AdjacencyListGraph.c"
 
 void DFSUtil(struct Graph *graph, int vertex, bool *visited) {
   visited[vertex] = true;

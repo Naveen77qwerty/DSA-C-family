@@ -1,7 +1,7 @@
 #include <iostream>
 #include <vector>
 
-#include "../../data_structures/non-linear/Graphs/AdjacencyListGraph.cpp"
+#include "../data_structures/non-linear/Graphs/AdjacencyListGraph.cpp"
 using namespace std;
 
 void DFSUtil(Graph &graph, int vertex, vector<bool> &visited) {
