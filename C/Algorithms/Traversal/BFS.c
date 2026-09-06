@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../data_structures/non-linear/Graphs/AdjacencyListGraph.c"
+#include "../../data_structures/non-linear/Graphs/AdjacencyListGraph.c"
 
 struct QNode {
   int vertex;

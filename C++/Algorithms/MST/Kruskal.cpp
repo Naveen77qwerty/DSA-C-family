@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "../data_structures/non-linear/Graphs/WeightedGraph.cpp"
+#include "../../data_structures/non-linear/Graphs/WeightedGraph.cpp"
 using namespace std;
 
 int find(vector<int> &parent, int i) {

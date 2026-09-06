@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "../data_structures/non-linear/Graphs/WeightedAdjacencyListGraph.cpp"
+#include "../../data_structures/non-linear/Graphs/WeightedAdjacencyListGraph.cpp"
 using namespace std;
 
 int minDistance(vector<int> &dist, vector<bool> &visited, int numVertices) {

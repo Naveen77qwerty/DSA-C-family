@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../data_structures/non-linear/Graphs/WeightedGraph.c"
+#include "../../data_structures/non-linear/Graphs/WeightedGraph.c"
 
 int find(int parent[], int i) {
   while (parent[i] != i)

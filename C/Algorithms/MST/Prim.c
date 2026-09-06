@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#include "../data_structures/non-linear/Graphs/WeightedGraph.c"
+#include "../../data_structures/non-linear/Graphs/WeightedGraph.c"
 
 void prim(struct Graph *graph) {
   bool visited[MAX_VERTICES] = {false};

@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#include "../data_structures/non-linear/Graphs/WeightedAdjacencyListGraph.c"
+#include "../../data_structures/non-linear/Graphs/WeightedAdjacencyListGraph.c"
 
 int minDistance(int dist[], bool visited[], int numVertices) {
   int min = INT_MAX, minIndex = -1;
