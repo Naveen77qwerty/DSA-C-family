@@ -4,7 +4,7 @@
 #define MAX_VERTICES 100
 
 struct AdjNode {
-  int vertex;
+  int vertex; 
   int weight;
   struct AdjNode *next;
 };
