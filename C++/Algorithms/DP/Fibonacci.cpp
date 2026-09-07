@@ -1,3 +1,8 @@
+// Fibonacci via bottom-up DP instead of naive recursion.
+// The naive fib(n) = fib(n-1) + fib(n-2) recursion is O(2^n) because it
+// recomputes the same subproblems over and over - caching those results
+// in a table (or just walking up from the base cases like here) gets it
+// down to O(n).
 #include <iostream>
 #include <vector>
 using namespace std;

@@ -1,3 +1,7 @@
+// Weighted version of EdgeListGraph - same flat-list representation,
+// just with a weight tacked onto each edge. Good fit for algorithms
+// that want to process edges sorted by weight (Kruskal's MST is the
+// classic case) since there's no per-vertex structure to rebuild.
 #include <iostream>
 #include <vector>
 using namespace std;

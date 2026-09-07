@@ -1,9 +1,15 @@
+// Sudoku solver via backtracking: scan for the next empty cell, try
+// digits 1-9 in it, and recurse. If nothing works out further down the
+// grid, undo and try the next digit. The 3x3 box check below is what
+// distinguishes Sudoku's constraint set from a plain Latin-square fill.
 #include <iostream>
 #include <vector>
 using namespace std;
 
 int N = 9;
 
+// num is only legal here if it's not already used in this row, this
+// column, or the 3x3 box the cell belongs to
 bool isSafe(vector<vector<int>> &grid, int row, int col, int num) {
   for (int x = 0; x < N; x++) {
     if (grid[row][x] == num || grid[x][col] == num) {
@@ -11,6 +17,7 @@ bool isSafe(vector<vector<int>> &grid, int row, int col, int num) {
     }
   }
 
+  // round row/col down to the top-left corner of their 3x3 box
   int startRow = row - row % 3;
   int startCol = col - col % 3;
 
@@ -25,6 +32,8 @@ bool isSafe(vector<vector<int>> &grid, int row, int col, int num) {
   return true;
 }
 
+// finds the first blank cell, tries every digit in it, and recurses -
+// once we get all the way through with no blanks left, the grid is solved
 bool solveSudoku(vector<vector<int>> &grid) {
   for (int row = 0; row < N; row++) {
     for (int col = 0; col < N; col++) {
@@ -37,16 +46,17 @@ bool solveSudoku(vector<vector<int>> &grid) {
               return true;
             }
 
-            grid[row][col] = 0;
+            grid[row][col] = 0;  // dead end, reset and try the next digit
           }
         }
 
+        // none of 1-9 worked for this cell, so this branch is a bust
         return false;
       }
     }
   }
 
-  return true;
+  return true;  // no empty cells left means the puzzle is fully solved
 }
 
 void printGrid(vector<vector<int>> &grid) {

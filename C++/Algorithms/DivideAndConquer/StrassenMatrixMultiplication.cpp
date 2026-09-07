@@ -1,9 +1,17 @@
+// Strassen's algorithm for matrix multiplication.
+// Naive multiplication of two n x n matrices splits into 8 recursive
+// multiplications of the n/2 submatrices; Strassen found a way to do it
+// with just 7 (at the cost of extra additions), which drops the
+// complexity from O(n^3) to about O(n^2.807). Only worth it for large n
+// since the constant factor and recursion overhead are higher.
 #include <iostream>
 #include <vector>
 using namespace std;
 
 typedef vector<vector<int>> Matrix;
 
+// adds (sign=1) or subtracts (sign=-1) two matrices - reused everywhere
+// below instead of writing separate add/subtract functions
 Matrix addMatrix(Matrix &a, Matrix &b, int sign) {
   int n = a.size();
   Matrix result(n, vector<int>(n));
@@ -21,11 +29,13 @@ Matrix strassen(Matrix &a, Matrix &b) {
   int n = a.size();
   Matrix result(n, vector<int>(n));
 
+  // 1x1 "matrix" multiply is just a scalar multiply - base case
   if (n == 1) {
     result[0][0] = a[0][0] * b[0][0];
     return result;
   }
 
+  // carve each matrix into four n/2 x n/2 quadrants
   int half = n / 2;
   Matrix a11(half, vector<int>(half)), a12(half, vector<int>(half));
   Matrix a21(half, vector<int>(half)), a22(half, vector<int>(half));
@@ -46,6 +56,8 @@ Matrix strassen(Matrix &a, Matrix &b) {
     }
   }
 
+  // the 7 magic products - this is the whole trick, standard block
+  // multiplication would need 8 of these (one per quadrant pairing)
   Matrix t1 = addMatrix(a11, a22, 1);
   Matrix t2 = addMatrix(b11, b22, 1);
   Matrix m1 = strassen(t1, t2);
@@ -70,6 +82,7 @@ Matrix strassen(Matrix &a, Matrix &b) {
   Matrix t10 = addMatrix(b21, b22, 1);
   Matrix m7 = strassen(t9, t10);
 
+  // combine the 7 products back into the 4 result quadrants
   for (int i = 0; i < half; i++) {
     for (int j = 0; j < half; j++) {
       result[i][j] = m1[i][j] + m4[i][j] - m5[i][j] + m7[i][j];

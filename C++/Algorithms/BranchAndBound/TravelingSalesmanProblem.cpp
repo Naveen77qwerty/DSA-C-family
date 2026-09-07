@@ -1,13 +1,21 @@
+// TSP via Branch and Bound. The bound comes from a neat observation: in
+// any tour, every city has exactly two edges touching it (one in, one
+// out), so the cost of an optimal tour is at least the sum over all
+// cities of (cheapest edge + second cheapest edge) / 2. We maintain a
+// running bound as we build the path city by city and prune as soon as
+// currBound + currWeight can't possibly beat the best full tour found
+// so far.
 #include <iostream>
 #include <vector>
 #include <climits>
 using namespace std;
 
 int N = 4;
-int finalRes = INT_MAX;
-vector<int> finalPath;
+int finalRes = INT_MAX;   // best tour cost found so far
+vector<int> finalPath;    // best tour found so far (last entry loops back to start)
 vector<int> visited;
 
+// cheapest edge out of city i
 int firstMin(vector<vector<int>> &cost, int i) {
   int minVal = INT_MAX;
   for (int k = 0; k < N; k++) {
@@ -18,6 +26,9 @@ int firstMin(vector<vector<int>> &cost, int i) {
   return minVal;
 }
 
+// second cheapest edge out of city i - needed because once we've already
+// committed to using the cheapest edge for the path so far, the bound
+// for the "next" edge has to use the runner-up instead
 int secondMin(vector<vector<int>> &cost, int i) {
   int first = INT_MAX, second = INT_MAX;
   for (int j = 0; j < N; j++) {
@@ -36,11 +47,15 @@ int secondMin(vector<vector<int>> &cost, int i) {
 
 void copyToFinal(vector<int> &currPath) {
   finalPath.assign(currPath.begin(), currPath.begin() + N);
-  finalPath.push_back(currPath[0]);
+  finalPath.push_back(currPath[0]);  // close the loop back to the start city
 }
 
+// recursively extends currPath one city at a time, tracking a running
+// lower bound (currBound) and actual cost so far (currWeight) so we can
+// cut off branches that can't possibly improve on finalRes
 void tspRec(vector<vector<int>> &cost, int currBound, int currWeight, int level, vector<int> &currPath) {
   if (level == N) {
+    // full tour built - close it and see if it beats our best
     if (cost[currPath[level - 1]][currPath[0]] != 0) {
       int currRes = currWeight + cost[currPath[level - 1]][currPath[0]];
       if (currRes < finalRes) {
@@ -56,18 +71,26 @@ void tspRec(vector<vector<int>> &cost, int currBound, int currWeight, int level,
       int temp = currBound;
       currWeight += cost[currPath[level - 1]][i];
 
+      // update the bound: subtract out the edge estimate we're now
+      // replacing with the actual edge we just took. Root's edges use
+      // firstMin on both ends since neither endpoint has committed to an
+      // edge yet; everyone else uses secondMin for the "from" city since
+      // its firstMin was already spent on the edge into it.
       if (level == 1) {
         currBound -= ((firstMin(cost, currPath[level - 1]) + firstMin(cost, i)) / 2);
       } else {
         currBound -= ((secondMin(cost, currPath[level - 1]) + firstMin(cost, i)) / 2);
       }
 
+      // prune: if even the optimistic bound can't beat what we already
+      // have, there's no point continuing down this branch
       if (currBound + currWeight < finalRes) {
         currPath[level] = i;
         visited[i] = 1;
         tspRec(cost, currBound, currWeight, level + 1, currPath);
       }
 
+      // undo, whether we recursed or pruned
       currWeight -= cost[currPath[level - 1]][i];
       currBound = temp;
       visited[i] = 0;
@@ -80,13 +103,15 @@ void tsp(vector<vector<int>> &cost) {
   visited.assign(N, 0);
   int currBound = 0;
 
+  // initial bound: sum of (first + second cheapest edge) over every
+  // city, then halve since every edge got counted from both endpoints
   for (int i = 0; i < N; i++) {
     currBound += (firstMin(cost, i) + secondMin(cost, i));
   }
-  currBound = (currBound & 1) ? currBound / 2 + 1 : currBound / 2;
+  currBound = (currBound & 1) ? currBound / 2 + 1 : currBound / 2;  // round the half up
 
   visited[0] = 1;
-  currPath[0] = 0;
+  currPath[0] = 0;  // always start the tour at city 0, WLOG since it's a cycle
 
   tspRec(cost, currBound, 0, 1, currPath);
 }

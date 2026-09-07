@@ -1,3 +1,10 @@
+// N-Queens again, but pruned harder than the plain backtracking version:
+// instead of re-scanning the whole board for conflicts on every
+// placement, we keep boolean "used" arrays for each column and each of
+// the two diagonal directions, so a safety check becomes O(1) instead of
+// O(n). Each of the 2N-1 diagonals in each direction gets its own fixed
+// index (row - col + n - 1 and row + col) - the standard trick for
+// indexing diagonals in an array.
 #include <iostream>
 #include <vector>
 using namespace std;
@@ -5,12 +12,12 @@ using namespace std;
 int N = 8;
 vector<vector<int>> board;
 vector<int> colUsed;
-vector<int> diag1Used;
-vector<int> diag2Used;
+vector<int> diag1Used;  // "/" diagonals, indexed by row - col + n - 1
+vector<int> diag2Used;  // "\" diagonals, indexed by row + col
 
 bool solveNQueens(int row, int n) {
   if (row == n) {
-    return true;
+    return true;  // placed a queen in every row without conflicts
   }
 
   for (int col = 0; col < n; col++) {
@@ -25,6 +32,7 @@ bool solveNQueens(int row, int n) {
         return true;
       }
 
+      // backtrack: free up the column/diagonals so later branches can use them
       board[row][col] = 0;
       colUsed[col] = diag1Used[d1] = diag2Used[d2] = 0;
     }

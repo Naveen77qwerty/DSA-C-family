@@ -1,3 +1,8 @@
+// Priority queue built on top of a plain BST rather than a heap. Max is
+// always the rightmost node, so peek/extract are O(h) where h is the
+// tree height - O(log n) if you get lucky with insertion order, but
+// same O(n) worst case as any unbalanced BST if data comes in sorted.
+// A heap (see HeapPriorityQueue) guarantees O(log n) regardless.
 #include <iostream>
 using namespace std;
 
@@ -16,6 +21,8 @@ class PriorityQueue
 private:
     Node *root;
 
+    // standard BST insert - no balancing, so shape depends entirely on
+    // the order values come in
     Node *insert(Node *node, int data)
     {
         if (node == nullptr)
@@ -29,6 +36,7 @@ private:
         return node;
     }
 
+    // max lives as far right as you can go
     Node *findMax(Node *node)
     {
         while (node != nullptr && node->right != nullptr)
@@ -36,6 +44,9 @@ private:
         return node;
     }
 
+    // walks to the rightmost node and snips it off, promoting its left
+    // child (if any) into its spot - the rightmost node can only ever
+    // have a left child, never a right one, so this is the whole story
     Node *deleteMax(Node *node)
     {
         if (node->right == nullptr)

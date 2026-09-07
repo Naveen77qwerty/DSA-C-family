@@ -1,3 +1,9 @@
+// Activity Selection - classic interval scheduling.
+// Sort everything by finish time and greedily keep any activity that
+// starts after (or when) the last one picked ends. Picking whichever
+// activity frees up the room soonest always leaves the most room for
+// what's left, so this greedy choice is provably optimal. O(n log n),
+// dominated by the sort.
 #include <algorithm>
 #include <iostream>
 #include <vector>
@@ -8,6 +14,7 @@ struct Activity {
 };
 
 void activitySelection(vector<Activity> &activities) {
+    // once sorted by finish time, a simple left-to-right sweep is enough
     sort(activities.begin(), activities.end(),
          [](const Activity &a, const Activity &b) { return a.finish < b.finish; });
 
@@ -15,6 +22,7 @@ void activitySelection(vector<Activity> &activities) {
     cout << "(" << activities[0].start << ", " << activities[0].finish << ")" << endl;
     int lastFinish = activities[0].finish;
 
+    // only take an activity if it doesn't overlap with whatever we just picked
     for (size_t i = 1; i < activities.size(); i++) {
         if (activities[i].start >= lastFinish) {
             cout << "(" << activities[i].start << ", " << activities[i].finish << ")" << endl;

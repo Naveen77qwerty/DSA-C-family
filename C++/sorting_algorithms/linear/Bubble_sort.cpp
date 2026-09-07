@@ -1,3 +1,7 @@
+// Bubble sort - repeatedly walks the array swapping adjacent out-of-order
+// pairs, so the largest unsorted element "bubbles" to the end each pass.
+// O(n^2) worst/average case, O(n) best case thanks to the early-exit
+// below, and stable since equal elements are never swapped past each other.
 #include <iostream>
 using namespace std;
 
@@ -8,6 +12,8 @@ void print(int arr[], int size) {
 }
 
 void bubble_sort(int arr[], int size) {
+    // each full pass guarantees one more element at the tail is in its
+    // final spot, so we shrink the unsorted window by one each time
     for (int i = 0; i < size - 1; i++) {
         bool swapped = false;
         for (int j = 0; j < size - i - 1; j++) {
@@ -16,6 +22,8 @@ void bubble_sort(int arr[], int size) {
                 swapped = true;
             }
         }
+        // no swaps means the array is already sorted, no point grinding
+        // through the remaining passes
         if (!swapped)
             break;
     }

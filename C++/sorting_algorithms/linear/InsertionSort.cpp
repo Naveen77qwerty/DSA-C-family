@@ -1,3 +1,7 @@
+// Insertion sort - builds up a sorted prefix one element at a time, like
+// sorting a hand of playing cards: pull the next card out and slide it
+// into place among the ones you've already sorted. O(n^2) worst case but
+// close to O(n) on nearly-sorted input, and stable.
 #include <iostream>
 using namespace std;
 
@@ -8,9 +12,13 @@ void print(int arr[], int size) {
 }
 
 void insertion_sort(int arr[], int size) {
+    // arr[0..i-1] is always sorted going into each iteration; we just
+    // need to find where arr[i] belongs in it
     for (int i = 1; i < size; i++) {
         int key = arr[i];
         int j = i - 1;
+        // shift everything bigger than key one slot right to open up
+        // a gap, instead of doing a bunch of pairwise swaps
         while (j >= 0 && arr[j] > key) {
             arr[j + 1] = arr[j];
             j--;

@@ -1,3 +1,9 @@
+// Floyd-Warshall - all-pairs shortest paths in one shot.
+// dist[i][j] starts as the direct edge weight, and for every possible
+// "middle" vertex k we check if routing i -> k -> j beats the current
+// best i -> j. By the time k has looped through every vertex, every
+// possible intermediate stop has been considered. O(V^3), but dead
+// simple and handles negative edges fine (no negative cycles though).
 #include <iostream>
 #include <vector>
 using namespace std;
@@ -8,6 +14,9 @@ void floydWarshall(vector<vector<int>> graph) {
   int V = graph.size();
   vector<vector<int>> dist = graph;
 
+  // k must be the outermost loop - dist[i][j] after k iterations only
+  // considers paths through {0..k} as intermediates, so later k's builds
+  // correctly on top of earlier ones
   for (int k = 0; k < V; k++) {
     for (int i = 0; i < V; i++) {
       for (int j = 0; j < V; j++) {

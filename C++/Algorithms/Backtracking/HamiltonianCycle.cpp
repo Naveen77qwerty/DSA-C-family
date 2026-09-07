@@ -1,9 +1,16 @@
+// Hamiltonian Cycle: find a path that visits every vertex exactly once
+// and loops back to the start. We fix vertex 0 as the starting point
+// (any cycle can be rotated to start there) and grow the path one
+// vertex at a time, backtracking whenever we paint ourselves into a
+// corner.
 #include <iostream>
 #include <vector>
 using namespace std;
 
 int V = 5;
 
+// v can be added next if there's actually an edge from the last vertex
+// on the path to v, and v isn't already sitting somewhere earlier on it
 bool isSafe(int v, vector<vector<int>> &graph, vector<int> &path, int pos) {
   if (!graph[path[pos - 1]][v]) {
     return false;
@@ -18,6 +25,8 @@ bool isSafe(int v, vector<vector<int>> &graph, vector<int> &path, int pos) {
   return true;
 }
 
+// tries to extend the path to length V, then checks the closing edge
+// back to the start - that's what makes it a cycle rather than just a path
 bool hamCycle(vector<vector<int>> &graph, vector<int> &path, int pos) {
   if (pos == V) {
     return graph[path[pos - 1]][path[0]];
@@ -31,7 +40,7 @@ bool hamCycle(vector<vector<int>> &graph, vector<int> &path, int pos) {
         return true;
       }
 
-      path[pos] = -1;
+      path[pos] = -1;  // dead end, unmark and let the loop try the next vertex
     }
   }
 

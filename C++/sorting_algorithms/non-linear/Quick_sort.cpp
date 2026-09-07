@@ -1,3 +1,8 @@
+// Quick sort - pick a pivot, partition the array so smaller elements end
+// up left of it and larger ones right, then recurse on each side. Average
+// O(n log n), but a bad pivot choice (already-sorted input with a
+// last-element pivot, like here) degrades to O(n^2). Sorts in place, not
+// stable.
 #include <iostream>
 using namespace std;
 
@@ -7,6 +12,10 @@ void print(int arr[], int size) {
     cout << endl;
 }
 
+// Lomuto partition: pivot is the last element, i tracks the boundary of
+// the "confirmed smaller than pivot" region as j scans across. Once j
+// finishes, everything from start..i is < pivot, so swapping the pivot
+// into i+1 drops it exactly where it belongs.
 int partition(int arr[], int start, int end) {
     int pivot = arr[end];
     int i = start - 1;
@@ -22,9 +31,12 @@ int partition(int arr[], int start, int end) {
 }
 
 void quick_sort(int arr[], int start, int end) {
+    // base case: zero or one element, already sorted by definition
     if (start >= end)
         return;
     int pivot = partition(arr, start, end);
+    // pivot's final position is locked in, so recurse only on the two
+    // sides around it
     quick_sort(arr, start, pivot - 1);
     quick_sort(arr, pivot + 1, end);
 }

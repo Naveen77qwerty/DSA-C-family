@@ -1,3 +1,9 @@
+// Breadth-First Search on a graph stored as an adjacency list.
+// Explores level by level using a FIFO queue, which is what guarantees
+// we find the shortest path (in edge count) from start to everywhere
+// reachable. O(V + E) since every vertex and edge is touched once.
+// The STL queue here replaces the hand-rolled linked-list queue from
+// the C version - same idea, less bookkeeping.
 #include <iostream>
 #include <queue>
 #include <vector>
@@ -9,6 +15,9 @@ void BFS(Graph &graph, int start) {
     vector<bool> visited(graph.getNumVertices(), false);
     queue<int> q;
 
+    // mark visited the moment something's pushed, not when it's popped -
+    // otherwise the same vertex could get queued multiple times before
+    // it's processed
     visited[start] = true;
     q.push(start);
 

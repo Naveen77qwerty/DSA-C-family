@@ -1,3 +1,9 @@
+// Greedy coin change: always grab as many of the largest coin as fit,
+// then move to the next smaller one. This only gives the *minimum*
+// number of coins for "nice" denomination sets like standard currency
+// (1, 2, 5, 10, 20, 50, 100) - for arbitrary denominations greedy can
+// give a suboptimal or even wrong answer, that's what the DP version
+// of coin change is for.
 #include <algorithm>
 #include <iostream>
 #include <vector>
@@ -9,6 +15,7 @@ void coinChange(vector<int> &coins, int amount) {
     cout << "Coins used:" << endl;
     int coinCount = 0;
 
+    // for each denomination, keep using it while it still fits in what's left
     for (size_t i = 0; i < coins.size() && amount > 0; i++) {
         while (coins[i] <= amount) {
             amount -= coins[i];
@@ -17,6 +24,7 @@ void coinChange(vector<int> &coins, int amount) {
         }
     }
 
+    // leftover amount means no combination of these coins adds up exactly
     if (amount > 0)
         cout << "No solution with given denominations" << endl;
     else

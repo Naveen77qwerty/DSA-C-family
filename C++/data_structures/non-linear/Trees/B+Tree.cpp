@@ -1,3 +1,11 @@
+// B+ Tree of order 4 - like a B-Tree, but all the actual data lives in
+// the leaves, and internal nodes just hold routing keys to guide the
+// search. The leaves are additionally chained together via `next`,
+// which is the whole point: it makes range queries and full scans a
+// simple linked-list walk instead of an inorder traversal. Insert keeps
+// nodes between half-full and full by splitting a node in two the
+// moment it overflows past ORDER keys, and pushing the split point up
+// to the parent - height stays O(log n) since every leaf is the same depth.
 #include <iostream>
 using namespace std;
 
@@ -7,8 +15,8 @@ class BPlusTreeNode
 {
 public:
     int keys[ORDER - 1];
-    BPlusTreeNode *children[ORDER];
-    BPlusTreeNode *next;
+    BPlusTreeNode *children[ORDER]; // unused on leaf nodes
+    BPlusTreeNode *next;            // leaf-to-leaf chain, nullptr on internal nodes
     int numKeys;
     bool isLeaf;
 
@@ -24,6 +32,8 @@ class BPlusTree
 private:
     BPlusTreeNode *root;
 
+    // walks down picking the child whose key range covers `key`, until
+    // it lands on the leaf that would hold it
     BPlusTreeNode *findLeaf(int key)
     {
         BPlusTreeNode *curr = root;
@@ -37,6 +47,8 @@ private:
         return curr;
     }
 
+    // shifts keys/children right to open a gap at `index`, then drops
+    // in the key promoted from a child split plus its new right sibling
     void insertIntoNode(BPlusTreeNode *node, int index, int key, BPlusTreeNode *right)
     {
         for (int i = node->numKeys; i > index; i--)
@@ -49,6 +61,9 @@ private:
         node->numKeys++;
     }
 
+    // splits an overflowing internal node in half; the middle key moves
+    // up to the parent (via upKey) rather than staying in either half,
+    // which is what's different from splitting a leaf
     BPlusTreeNode *splitInternal(BPlusTreeNode *node, int &upKey)
     {
         int mid = node->numKeys / 2;
@@ -66,6 +81,9 @@ private:
         return right;
     }
 
+    // splits an overflowing leaf; unlike splitInternal, the middle key
+    // stays copied in the new right leaf too (it's real data, not just
+    // a routing key), and the leaf chain gets relinked to keep the scan order
     BPlusTreeNode *splitLeaf(BPlusTreeNode *leaf)
     {
         int mid = ORDER / 2;
@@ -82,10 +100,15 @@ private:
         return right;
     }
 
+    // recurses down to the right leaf, inserts, and splits on the way
+    // back up if a node overflowed - returns true (plus the promoted
+    // key/sibling via the reference params) so the caller knows it needs
+    // to absorb a new entry itself
     bool insertRec(BPlusTreeNode *node, int key, int &promotedKey, BPlusTreeNode *&promotedRight)
     {
         if (node->isLeaf)
         {
+            // shift-and-insert to keep the leaf's keys sorted
             int i = node->numKeys - 1;
             while (i >= 0 && node->keys[i] > key)
             {
@@ -99,7 +122,7 @@ private:
                 return false;
 
             BPlusTreeNode *right = splitLeaf(node);
-            promotedKey = right->keys[0];
+            promotedKey = right->keys[0]; // leaf's first key doubles as the routing key
             promotedRight = right;
             return true;
         }
@@ -154,6 +177,8 @@ public:
         BPlusTreeNode *promotedRight;
         bool split = insertRec(root, key, promotedKey, promotedRight);
 
+        // if the split bubbled all the way up to the root, grow the tree
+        // by one level - this is the only place tree height increases
         if (split)
         {
             BPlusTreeNode *newRoot = new BPlusTreeNode(false);
@@ -177,6 +202,9 @@ public:
         return false;
     }
 
+    // this is the payoff of the leaf chain: find the leftmost leaf once,
+    // then just follow `next` pointers to visit every key in sorted
+    // order without ever touching the internal nodes again
     void traverseLeaves()
     {
         if (root == nullptr)
@@ -195,6 +223,9 @@ public:
         cout << endl;
     }
 
+    // jump straight to the leaf where `low` would live, then walk the
+    // leaf chain forward, filtering until we pass `high` - no need to
+    // scan keys smaller than `low` at all
     void rangeQuery(int low, int high)
     {
         if (root == nullptr)

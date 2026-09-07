@@ -1,3 +1,8 @@
+// Graph stored as just a flat list of edges rather than per-vertex
+// neighbor lists. Cheapest representation to build and to iterate "all
+// edges" over (handy for algorithms like Kruskal's that just want to
+// sort every edge by weight), but checking "are u and v connected" means
+// scanning the whole list since there's no per-vertex index.
 #include <iostream>
 #include <vector>
 using namespace std;

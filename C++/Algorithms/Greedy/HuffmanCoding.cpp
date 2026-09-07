@@ -1,3 +1,9 @@
+// Huffman Coding - builds an optimal prefix-free binary code for a set
+// of symbols based on frequency. Greedy step: repeatedly merge the two
+// least frequent nodes into a new parent node. Doing this bottom-up
+// guarantees rarer symbols end up deeper in the tree (longer codes)
+// and common ones stay shallow (shorter codes), which minimizes the
+// total encoded length. O(n log n) thanks to the heap.
 #include <iostream>
 #include <queue>
 #include <vector>
@@ -11,10 +17,14 @@ struct Node {
     Node(char c, int f, Node *l, Node *r) : ch(c), freq(f), left(l), right(r) {}
 };
 
+// min-heap by frequency - std::priority_queue is max-heap by default,
+// so this comparator flips it to pull out the smallest freq first
 struct CompareNodes {
     bool operator()(Node *a, Node *b) { return a->freq > b->freq; }
 };
 
+// walks root to leaf, recording the path as a bit string (0 = left, 1 = right) -
+// that bit string is the symbol's Huffman code
 void printCodes(Node *root, vector<int> &code) {
     if (!root->left && !root->right) {
         cout << root->ch << ": ";
@@ -36,9 +46,12 @@ void printCodes(Node *root, vector<int> &code) {
 void huffmanCoding(vector<char> &chars, vector<int> &freq) {
     priority_queue<Node *, vector<Node *>, CompareNodes> heap;
 
+    // start with one leaf per symbol
     for (size_t i = 0; i < chars.size(); i++)
         heap.push(new Node(chars[i], freq[i], nullptr, nullptr));
 
+    // repeatedly combine the two rarest nodes until only the root is left -
+    // the '$' character just marks an internal node, it's never actually encoded
     while (heap.size() > 1) {
         Node *left = heap.top();
         heap.pop();

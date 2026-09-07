@@ -1,3 +1,7 @@
+// Same idea as AdjacencyListGraph, but each list entry also carries an
+// edge weight so this can back weighted-graph algorithms (Dijkstra,
+// Prim, etc). Still O(V+E) space, still O(degree) to list a vertex's
+// neighbors - just a pair instead of a bare int in each list node.
 #include <iostream>
 #include <list>
 #include <vector>
@@ -12,6 +16,7 @@ private:
 public:
     Graph(int vertices) : numVertices(vertices), adjLists(vertices) {}
 
+    // undirected: weight applies the same going either direction
     void addEdge(int src, int dest, int weight)
     {
         adjLists[src].push_back({dest, weight});

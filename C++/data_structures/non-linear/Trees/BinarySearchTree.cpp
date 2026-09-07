@@ -1,3 +1,9 @@
+// Plain, unbalanced BST - left subtree always smaller, right always
+// bigger, so inorder traversal comes out sorted for free. All the
+// operations below are O(h) where h is the tree's height, which is
+// O(log n) on average but degrades to O(n) if you insert already-sorted
+// data (the tree turns into a straight line). AVLTree.cpp fixes that
+// by rebalancing after every change.
 #include <iostream>
 using namespace std;
 
@@ -25,6 +31,7 @@ private:
             node->left = insert(node->left, data);
         else if (data > node->data)
             node->right = insert(node->right, data);
+        // equal values are silently ignored - no duplicates
 
         return node;
     }
@@ -54,6 +61,8 @@ private:
             node->right = remove(node->right, data);
         else
         {
+            // 0 or 1 child - just promote whichever child is there (or
+            // nullptr if it's a leaf)
             if (node->left == nullptr)
             {
                 Node *temp = node->right;
@@ -67,6 +76,9 @@ private:
                 return temp;
             }
 
+            // 2 children: pull up the inorder successor's value (the
+            // smallest one bigger than this node) and remove it from
+            // where it actually lives - that spot is always a 0/1-child case
             Node *successor = findMin(node->right);
             node->data = successor->data;
             node->right = remove(node->right, successor->data);

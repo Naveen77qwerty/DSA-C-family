@@ -1,7 +1,13 @@
+// Classic N-Queens: place N queens on an N x N board so none attack
+// each other. Because two queens only clash if they share a row,
+// column, or diagonal, and we place exactly one queen per row by
+// construction, isSafe only ever needs to look upward - the rows
+// below the current one are still empty.
 #include <iostream>
 #include <vector>
 using namespace std;
 
+// only checks rows above the current one, since lower rows haven't been touched yet
 bool isSafe(vector<vector<int>> &board, int row, int col, int n) {
   for (int i = 0; i < row; i++) {
     if (board[i][col]) {
@@ -9,12 +15,14 @@ bool isSafe(vector<vector<int>> &board, int row, int col, int n) {
     }
   }
 
+  // walk the up-left diagonal
   for (int i = row, j = col; i >= 0 && j >= 0; i--, j--) {
     if (board[i][j]) {
       return false;
     }
   }
 
+  // walk the up-right diagonal
   for (int i = row, j = col; i >= 0 && j < n; i--, j++) {
     if (board[i][j]) {
       return false;
@@ -24,9 +32,10 @@ bool isSafe(vector<vector<int>> &board, int row, int col, int n) {
   return true;
 }
 
+// places queens row by row, backtracking whenever a row has no safe column left
 bool solveNQueens(vector<vector<int>> &board, int row, int n) {
   if (row == n) {
-    return true;
+    return true;  // every row got a queen, so we're done
   }
 
   for (int col = 0; col < n; col++) {
@@ -37,7 +46,7 @@ bool solveNQueens(vector<vector<int>> &board, int row, int n) {
         return true;
       }
 
-      board[row][col] = 0;
+      board[row][col] = 0;  // that column didn't pan out further down, undo and move on
     }
   }
 

@@ -1,3 +1,9 @@
+// Self-balancing BST - a plain BST degrades to a linked list on sorted
+// input (see BinarySearchTree.cpp), so every insert/delete here checks
+// the balance factor on the way back up the recursion and rotates
+// whichever ancestor got more than one level lopsided. Keeps height at
+// O(log n) always, so insert/delete/search stay O(log n) instead of
+// risking the O(n) worst case a plain BST can hit.
 #include <iostream>
 using namespace std;
 
@@ -19,6 +25,8 @@ private:
 
     int height(Node *node) { return node == nullptr ? 0 : node->height; }
 
+    // positive = left-heavy, negative = right-heavy; anything past +-1
+    // is what triggers rebalance() below
     int getBalance(Node *node)
     {
         return node == nullptr ? 0 : height(node->left) - height(node->right);
@@ -29,6 +37,9 @@ private:
         node->height = 1 + max(height(node->left), height(node->right));
     }
 
+    // y is left-heavy: x (its left child) takes y's spot, y drops down
+    // to be x's right child, and x's old right subtree hangs off y's
+    // left since those values are between y's old left side and y itself
     Node *rotateRight(Node *y)
     {
         Node *x = y->left;
@@ -37,11 +48,12 @@ private:
         x->right = y;
         y->left = t2;
 
-        updateHeight(y);
+        updateHeight(y); // y is lower in the tree now, fix it before x
         updateHeight(x);
         return x;
     }
 
+    // mirror image of rotateRight for the right-heavy case
     Node *rotateLeft(Node *x)
     {
         Node *y = x->right;
@@ -55,6 +67,10 @@ private:
         return y;
     }
 
+    // figures out which of the four imbalance shapes (LL, LR, RR, RL)
+    // we're looking at. The zig-zag cases (LR/RL) need a rotation on
+    // the child first to straighten things into a line before the
+    // final rotation on node can actually fix the balance.
     Node *rebalance(Node *node)
     {
         updateHeight(node);
@@ -81,6 +97,8 @@ private:
         return node;
     }
 
+    // ordinary BST insert going down, then rebalance() on the way back
+    // up gives every ancestor on the path a chance to fix itself
     Node *insert(Node *node, int data)
     {
         if (node == nullptr)
@@ -91,7 +109,7 @@ private:
         else if (data > node->data)
             node->right = insert(node->right, data);
         else
-            return node;
+            return node; // duplicate, leave the tree alone
 
         return rebalance(node);
     }
@@ -118,6 +136,8 @@ private:
         }
         else
         {
+            // 0 or 1 child: just splice in whichever child exists (or
+            // nullptr for a leaf)
             if (node->left == nullptr || node->right == nullptr)
             {
                 Node *temp = node->left ? node->left : node->right;
@@ -125,11 +145,15 @@ private:
                 return temp;
             }
 
+            // 2 children: copy up the inorder successor's value, then
+            // delete that successor from the right subtree where it's
+            // guaranteed to have at most one child
             Node *successor = findMin(node->right);
             node->data = successor->data;
             node->right = deleteNode(node->right, successor->data);
         }
 
+        // same trick as insert - rebalance every ancestor on the way back up
         return rebalance(node);
     }
 

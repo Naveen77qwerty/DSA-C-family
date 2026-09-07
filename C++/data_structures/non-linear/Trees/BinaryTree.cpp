@@ -1,3 +1,7 @@
+// Plain binary tree with no ordering rule at all - unlike a BST, values
+// don't tell you which side to go on, so insert just fills the tree
+// level by level (leftmost open slot first) to keep it reasonably
+// balanced/shallow, à la a complete tree.
 #include <iostream>
 #include <queue>
 using namespace std;
@@ -17,6 +21,8 @@ class BinaryTree
 private:
     Node *root;
 
+    // BFS the tree looking for the first node missing a child, and drop
+    // the new value there - that's what keeps insertion order level by level
     void insertLevelOrder(Node *root, int data)
     {
         queue<Node *> q;
@@ -87,6 +93,7 @@ private:
         return 1 + countNodes(node->left) + countNodes(node->right);
     }
 
+    // no ordering to exploit, so search has to check both subtrees - O(n)
     Node *find(Node *node, int data)
     {
         if (node == nullptr || node->data == data)
@@ -123,6 +130,8 @@ public:
         insertLevelOrder(root, data);
     }
 
+    // standard BFS traversal using a queue - visits nodes top-to-bottom,
+    // left-to-right within each depth
     void levelOrder()
     {
         if (root == nullptr)

@@ -1,3 +1,7 @@
+// Undirected graph stored as an adjacency list - one linked list per
+// vertex holding its neighbors. Way lighter on memory than an adjacency
+// matrix for sparse graphs (O(V+E) vs O(V^2)), and listing a vertex's
+// neighbors is O(degree) instead of scanning a whole row.
 #include <iostream>
 #include <list>
 #include <vector>
@@ -12,6 +16,7 @@ private:
 public:
     Graph(int vertices) : numVertices(vertices), adjLists(vertices) {}
 
+    // undirected, so the edge goes in both lists
     void addEdge(int src, int dest)
     {
         adjLists[src].push_back(dest);
