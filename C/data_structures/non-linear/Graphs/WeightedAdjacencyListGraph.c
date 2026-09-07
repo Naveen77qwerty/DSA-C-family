@@ -1,10 +1,15 @@
+// Same idea as AdjacencyListGraph.c but each entry also carries the
+// weight of the edge, which is what algorithms like Dijkstra/Prim
+// actually need - they don't just want to know "is there an edge" but
+// "how much does it cost". Still O(V+E) space, still undirected so
+// every edge shows up in both endpoints' lists.
 #include <stdio.h>
 #include <stdlib.h>
 
 #define MAX_VERTICES 100
 
 struct AdjNode {
-  int vertex; 
+  int vertex;
   int weight;
   struct AdjNode *next;
 };
@@ -30,6 +35,8 @@ struct Graph *createGraph(int numVertices) {
   return graph;
 }
 
+// record the edge on both endpoints, same weight both directions since
+// it's undirected
 void addEdge(struct Graph *graph, int src, int dest, int weight) {
   struct AdjNode *node = createAdjNode(dest, weight);
   node->next = graph->adjLists[src];

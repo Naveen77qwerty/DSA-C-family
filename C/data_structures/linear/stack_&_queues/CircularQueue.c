@@ -1,3 +1,8 @@
+// FIFO queue built on a circular linked list. Being circular isn't
+// really needed for FIFO semantics here (a plain singly linked list
+// with head+tail would do just as well) but it does mean tail->next
+// always has somewhere valid to point, which keeps enqueue/dequeue
+// tidy. Both are O(1) thanks to keeping a tail pointer around.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,6 +30,7 @@ struct Node *createNode(int data) {
   return newNode;
 }
 
+// always adds behind the tail - that's the "in" side of FIFO
 struct Node *enqueue(struct CircularQueue *queue, int data) {
   struct Node *newNode = createNode(data);
   if (queue->head == NULL) {
@@ -32,13 +38,14 @@ struct Node *enqueue(struct CircularQueue *queue, int data) {
     newNode->next = newNode;
   } else {
     queue->tail->next = newNode;
-    newNode->next = queue->head;
+    newNode->next = queue->head;  // keep the ring closed
     queue->tail = newNode;
   }
   queue->size++;
   return queue->head;
 }
 
+// always removes from the head - the "out" side of FIFO
 struct Node *dequeue(struct CircularQueue *queue) {
   if (queue->head == NULL)
     return NULL;
@@ -51,7 +58,7 @@ struct Node *dequeue(struct CircularQueue *queue) {
   }
   struct Node *tempNode = queue->head;
   queue->head = queue->head->next;
-  queue->tail->next = queue->head;
+  queue->tail->next = queue->head;  // ring stays closed after head moves
   printf("Deleted data : %d\n", tempNode->data);
   free(tempNode);
   queue->size--;

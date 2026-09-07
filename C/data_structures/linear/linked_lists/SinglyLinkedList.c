@@ -1,3 +1,8 @@
+// Plain singly linked list, no head/tail struct wrapper - functions take
+// and return the head pointer directly since insertions/deletions can
+// change what the head is. Head insert/delete is O(1); everything that
+// has to walk to a position or the end (insertLast, search, deleteLast)
+// is O(n) because there's no tail pointer or backward links to shortcut with.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,6 +94,8 @@ struct Node *deleteLast(struct Node *head) {
     free(head);
     return NULL;
   }
+  // no tail pointer to jump to, so walk until tempNode is the
+  // second-to-last node (the one whose next we need to NULL out)
   struct Node *tempNode = head;
   while (tempNode->next->next != NULL)
     tempNode = tempNode->next;
@@ -131,6 +138,8 @@ struct Node *deleteKey(struct Node *head, int deleteData) {
     return head;
   }
 
+  // trailing pointer trick - keep one node behind so when we find the
+  // match we can still relink around it
   struct Node *prev = head;
   struct Node *toDelete = head->next;
 
@@ -210,6 +219,8 @@ bool isEmpty(struct Node *head) { return head == NULL; }
 struct Node *reverse(struct Node *head) {
   if (head == NULL)
     return NULL;
+  // three-pointer walk: stash next before we overwrite it, flip the
+  // link backward, then step both prev and current forward
   struct Node *prevNode = NULL;
   struct Node *currentNode = head;
   struct Node *nextNode = NULL;
@@ -220,7 +231,7 @@ struct Node *reverse(struct Node *head) {
     prevNode = currentNode;
     currentNode = nextNode;
   }
-  head = prevNode;
+  head = prevNode;  // prevNode is sitting on the old tail once the loop ends
   return head;
 }
 
@@ -247,6 +258,9 @@ struct Node *copy(struct Node *head, struct Node *headCopy) {
   return headCopy;
 }
 
+// tortoise-and-hare: fast moves two steps for every one of slow's, so
+// by the time fast falls off the end, slow is sitting right in the
+// middle - no need to know the length up front
 struct Node *findMiddle(struct Node *head) {
   if (head == NULL) {
     printf("List is empty\n");

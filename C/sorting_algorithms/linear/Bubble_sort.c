@@ -1,3 +1,7 @@
+// Bubble Sort - repeatedly walk the array swapping adjacent out-of-order
+// pairs so the largest unsorted value "bubbles" to the end each pass.
+// O(n^2) worst/average case, O(n) best case with the early-exit below,
+// stable (never swaps equal elements past each other), sorts in place.
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -9,6 +13,8 @@ void print(int arr[], int size) {
 }
 int bubble_sort(int arr[], int size) {
   bool swapped;
+  // after pass i, the last i elements are already the biggest and in place,
+  // so the inner loop shrinks by one each time
   for (int i = 0; i < size - 1; i++) {
     swapped = false;
     for (int j = 0; j < size - i - 1; j++) {
@@ -19,6 +25,8 @@ int bubble_sort(int arr[], int size) {
         swapped = true;
       }
     }
+    // if a whole pass went by with no swaps, the array's already sorted -
+    // no point grinding through the rest of the passes
     if (!swapped) {
       break;
     }

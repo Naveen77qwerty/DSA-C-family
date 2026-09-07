@@ -1,3 +1,8 @@
+// Double-ended queue: push/pop from either end. Built on a doubly
+// linked list (not circular) so we need both Front and Rear pointers
+// tracked explicitly - without prev links, deleteRear would need an
+// O(n) walk to find the new rear, which defeats the point of a deque.
+// All four core ops (insert/delete at front/rear) are O(1).
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,6 +66,8 @@ struct Node *deleteFront(struct Deque *dq) {
   struct Node *tempNode = dq->Front;
   dq->Front = dq->Front->next;
 
+  // if there's a new front, sever its prev link so it doesn't point
+  // at freed memory
   if (dq->Front != NULL) {
     printf("Deleted value: %d\n", tempNode->data);
     dq->Front->prev = NULL;
@@ -79,6 +86,8 @@ struct Node *deleteRear(struct Deque *dq) {
   struct Node *tempNode = dq->Rear;
   dq->Rear = dq->Rear->prev;
 
+  // mirror of deleteFront - having prev pointers is what makes this
+  // O(1) instead of having to walk from Front to find the new rear
   if (dq->Rear != NULL) {
     printf("Deleted value: %d\n", tempNode->data);
     dq->Rear->next = NULL;

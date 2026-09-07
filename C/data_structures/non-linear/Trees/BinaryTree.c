@@ -1,3 +1,8 @@
+// Generic binary tree - no ordering invariant like a BST, values just
+// go wherever buildTree/addChild put them. So most of the interesting
+// operations here (findNode, findCommonAncestor, checkCompleteTree) are
+// plain O(n) tree walks rather than the O(log n) shortcuts you'd get
+// from a BST's left-smaller/right-bigger property.
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -7,6 +12,7 @@ typedef struct TreeNode {
   struct TreeNode *left, *right;
 } TreeNode;
 
+// small linked-list queue used for the BFS-style traversals below
 typedef struct QNode {
   TreeNode *data;
   struct QNode *next;
@@ -59,6 +65,9 @@ TreeNode *newNode(int data) {
   return newNode;
 }
 
+// reconstructs a tree from a preorder array where -1 marks a NULL
+// child. idx is threaded through by pointer so each recursive call
+// picks up exactly where the last one left off in the array
 TreeNode *buildTree(int *arr, int n, int *idx) {
   (*idx)++;
   if (*idx >= n || arr[*idx] == -1)
@@ -119,6 +128,8 @@ int height(TreeNode *r) {
   return (lh > rh ? lh : rh) + 1;
 }
 
+// distance from r down to the node holding value - tries the left
+// subtree first, only bothers checking right if left came up empty
 int depth(TreeNode *r, int value) {
   if (!r)
     return -1;
@@ -144,6 +155,9 @@ TreeNode *findNode(TreeNode *r, int value) {
   return findNode(r->right, value);
 }
 
+// attaches child under the first free slot (left, then right) on the
+// node holding parent's value - fails if parent doesn't exist or
+// already has both slots taken
 int addChild(TreeNode *r, int parent, int child) {
   TreeNode *p = findNode(r, parent);
   if (!p)
@@ -166,6 +180,10 @@ int findHeightSubtree(TreeNode *r, int value) {
   return n ? height(n) : -1;
 }
 
+// lowest common ancestor of a and b: if a and b turn up on opposite
+// sides of r, r itself is the split point and therefore the answer;
+// otherwise whichever side found something is the answer, since that
+// means both nodes live in that subtree
 TreeNode *findCommonAncestor(TreeNode *r, int a, int b) {
   if (!r)
     return NULL;
@@ -178,6 +196,10 @@ TreeNode *findCommonAncestor(TreeNode *r, int a, int b) {
   return L ? L : R;
 }
 
+// a complete tree fills every level left-to-right with no gaps, so
+// once we hit the first missing child while scanning level by level,
+// every child seen afterward should also be missing - "end" flips on
+// once we see a gap, and any node found after that flags a violation
 int checkCompleteTree(TreeNode *r) {
   if (!r)
     return 0;
@@ -205,6 +227,12 @@ int checkCompleteTree(TreeNode *r) {
   return 1;
 }
 
+// without a BST ordering to rely on, deleting a node cleanly usually
+// means "swap in the deepest, rightmost node's value and prune that
+// node instead" - it's the standard trick for keeping a generic binary
+// tree's shape sane after a delete. This does one BFS pass to find both
+// the target node and whatever node BFS visits last (which is exactly
+// that deepest-rightmost node), then does the swap-and-prune.
 TreeNode *deleteNode(TreeNode *root, int value) {
   if (!root)
     return NULL;
@@ -244,6 +272,8 @@ TreeNode *deleteNode(TreeNode *root, int value) {
     return root;
   }
 
+  // move the last-visited node's value into the slot being deleted,
+  // then just detach the (now duplicated) last node from its parent
   nodeToDelete->data = last->data;
 
   if (parentOfLast) {

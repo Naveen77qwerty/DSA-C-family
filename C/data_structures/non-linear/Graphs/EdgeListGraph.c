@@ -1,3 +1,9 @@
+// Graph as a flat list of edges - about the simplest representation
+// there is. Adding an edge is O(1) (just append), but there's no way
+// to jump to "all neighbors of vertex v" without scanning the whole
+// list, so it's a poor fit for traversal algorithms. Where this shape
+// shines is edge-centric algorithms like Kruskal's MST, which just
+// wants to sort all edges and doesn't care about per-vertex lookups.
 #include <stdio.h>
 #include <stdlib.h>
 

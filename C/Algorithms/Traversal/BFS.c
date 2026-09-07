@@ -1,9 +1,14 @@
+// Breadth-First Search on a graph stored as an adjacency list.
+// Explores level by level using a FIFO queue, which is what guarantees
+// we find the shortest path (in edge count) from start to everywhere
+// reachable. O(V + E) since every vertex and edge is touched once.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "../../data_structures/non-linear/Graphs/AdjacencyListGraph.c"
 
+// bare-bones linked-list queue, just enough to drive the BFS frontier
 struct QNode {
   int vertex;
   struct QNode *next;
@@ -44,6 +49,8 @@ void BFS(struct Graph *graph, int start) {
   struct Queue q;
   initQueue(&q);
 
+  // mark visited the moment something's enqueued, not when it's dequeued -
+  // otherwise the same vertex could get queued multiple times before it's processed
   visited[start] = true;
   enqueue(&q, start);
 

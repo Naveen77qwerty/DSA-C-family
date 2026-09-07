@@ -1,3 +1,9 @@
+// Binary max-heap stored flat in an array - no pointers needed because
+// the tree shape is implicit: node i's children live at 2i+1 and 2i+2,
+// its parent at (i-1)/2. Keeping the heap property (every node >= its
+// children) means peekMax is O(1) and insert/extractMax are O(log n)
+// thanks to heapifyUp/heapifyDown only ever needing to fix one root-to-leaf
+// path, not the whole array.
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -20,6 +26,8 @@ void swap(int *a, int *b) {
   *b = temp;
 }
 
+// bubble a newly inserted value up toward the root as long as it's
+// bigger than its parent - stops as soon as the heap property holds
 void heapifyUp(struct PriorityQueue *pq, int index) {
   while (index > 0) {
     int parent = (index - 1) / 2;
@@ -30,6 +38,9 @@ void heapifyUp(struct PriorityQueue *pq, int index) {
   }
 }
 
+// sink a value down toward the leaves after the root gets replaced -
+// always swap with the bigger child so the heap property holds at
+// every level on the way down
 void heapifyDown(struct PriorityQueue *pq, int index) {
   while (true) {
     int left = 2 * index + 1;
@@ -49,6 +60,8 @@ void heapifyDown(struct PriorityQueue *pq, int index) {
   }
 }
 
+// drop the new value at the next free slot (keeps the tree complete)
+// then let heapifyUp walk it up to where it belongs
 bool insert(struct PriorityQueue *pq, int value) {
   if (isFull(pq)) {
     printf("Queue is full\n");
@@ -73,6 +86,8 @@ int extractMax(struct PriorityQueue *pq) {
     printf("Queue is empty\n");
     return -1;
   }
+  // the classic heap-extract trick: move the last element to the root
+  // (avoids leaving a hole) and sink it back down to restore the heap
   int maxValue = pq->arr[0];
   pq->arr[0] = pq->arr[pq->size - 1];
   pq->size--;

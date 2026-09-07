@@ -1,3 +1,10 @@
+// B+ tree of order ORDER (max ORDER-1 keys per node, max ORDER children).
+// Unlike a plain BST/B-tree, only leaf nodes hold the actual data - internal
+// nodes just exist to route searches to the right leaf, and leaves are
+// chained together via "next" so a range scan can walk them like a linked
+// list instead of re-descending the tree for every value. That's what
+// makes rangeQuery cheap. Every leaf sits at the same depth, so search,
+// insert and delete are all O(log n).
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,8 +13,8 @@
 
 struct BPlusTreeNode {
   int keys[ORDER - 1];
-  struct BPlusTreeNode *children[ORDER];
-  struct BPlusTreeNode *next;
+  struct BPlusTreeNode *children[ORDER];  // unused in leaves; index i is the subtree with keys < keys[i]
+  struct BPlusTreeNode *next;             // chains leaves together for range scans, NULL in internal nodes
   int numKeys;
   bool isLeaf;
 };
@@ -23,6 +30,9 @@ struct BPlusTreeNode *createNode(bool isLeaf) {
   return node;
 }
 
+// descends from root to the leaf that would hold key - at each internal
+// node, find the first key bigger than the one we're after, that tells
+// us which child subtree to follow
 struct BPlusTreeNode *findLeaf(struct BPlusTreeNode *root, int key) {
   struct BPlusTreeNode *curr = root;
   while (!curr->isLeaf) {
@@ -45,6 +55,9 @@ bool search(struct BPlusTreeNode *root, int key) {
   return false;
 }
 
+// shifts keys/children right to make room, then drops in a new
+// separator key and its right-hand child - used after a child node
+// splits and needs to be registered in its parent
 void insertIntoNode(struct BPlusTreeNode *node, int index, int key,
                      struct BPlusTreeNode *right) {
   for (int i = node->numKeys; i > index; i--)
@@ -57,6 +70,9 @@ void insertIntoNode(struct BPlusTreeNode *node, int index, int key,
   node->numKeys++;
 }
 
+// internal node overflowed - the middle key gets pushed up to the
+// parent (it doesn't survive in either half, unlike a leaf split)
+// while everything after it moves into a brand new right sibling
 struct BPlusTreeNode *splitInternal(struct BPlusTreeNode *node, int *upKey) {
   int mid = node->numKeys / 2;
   *upKey = node->keys[mid];
@@ -73,6 +89,10 @@ struct BPlusTreeNode *splitInternal(struct BPlusTreeNode *node, int *upKey) {
   return right;
 }
 
+// leaf overflowed - unlike splitInternal, the middle key is copied up
+// (not removed) since leaves need to keep every actual data key. The
+// new right leaf is spliced into the "next" chain right after this one
+// so range scans still see every key in order.
 struct BPlusTreeNode *splitLeaf(struct BPlusTreeNode *leaf) {
   int mid = (ORDER - 1 + 1) / 2;
 
@@ -88,6 +108,9 @@ struct BPlusTreeNode *splitLeaf(struct BPlusTreeNode *leaf) {
   return right;
 }
 
+// recurses down to the right leaf, inserts, and splits on the way back
+// up if a node overflowed - returns true when a split happened so the
+// caller knows it needs to register the promoted key/child itself
 bool insertRec(struct BPlusTreeNode *node, int key, int *promotedKey,
                struct BPlusTreeNode **promotedRight) {
   if (node->isLeaf) {
@@ -141,6 +164,8 @@ struct BPlusTreeNode *insert(struct BPlusTreeNode *root, int key) {
   struct BPlusTreeNode *promotedRight;
   bool split = insertRec(root, key, &promotedKey, &promotedRight);
 
+  // if the split bubbled all the way up to the root, the tree grows a
+  // new level - this is the only place tree height ever increases
   if (split) {
     struct BPlusTreeNode *newRoot = createNode(false);
     newRoot->keys[0] = promotedKey;
@@ -153,6 +178,9 @@ struct BPlusTreeNode *insert(struct BPlusTreeNode *root, int key) {
   return root;
 }
 
+// drop down the leftmost path to reach the very first leaf, then just
+// follow "next" pointers to print every key in sorted order without
+// ever touching an internal node again
 void traverseLeaves(struct BPlusTreeNode *root) {
   if (root == NULL)
     return;
@@ -169,6 +197,10 @@ void traverseLeaves(struct BPlusTreeNode *root) {
   printf("\n");
 }
 
+// this is the whole reason B+ trees chain their leaves: find where low
+// would live with one O(log n) descent, then just walk sideways
+// through the linked leaves collecting anything up to high - no need
+// to search from the root again for each value in range
 void rangeQuery(struct BPlusTreeNode *root, int low, int high) {
   if (root == NULL)
     return;

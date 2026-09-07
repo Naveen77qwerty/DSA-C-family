@@ -1,3 +1,8 @@
+// Undirected, unweighted graph as an adjacency list - one linked list
+// per vertex holding its neighbors. Much lighter on memory than an
+// adjacency matrix for sparse graphs (O(V+E) space instead of O(V^2)),
+// and addEdge/display both run in time proportional to the degree of
+// the vertices touched rather than scanning every possible pair.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -10,7 +15,7 @@ struct AdjNode {
 
 struct Graph {
   int numVertices;
-  struct AdjNode *adjLists[MAX_VERTICES];
+  struct AdjNode *adjLists[MAX_VERTICES];  // adjLists[v] = head of v's neighbor list
 };
 
 struct AdjNode *createAdjNode(int vertex) {
@@ -28,6 +33,8 @@ struct Graph *createGraph(int numVertices) {
   return graph;
 }
 
+// undirected means every edge has to be recorded on both ends -
+// add dest to src's list and src to dest's list
 void addEdge(struct Graph *graph, int src, int dest) {
   struct AdjNode *node = createAdjNode(dest);
   node->next = graph->adjLists[src];

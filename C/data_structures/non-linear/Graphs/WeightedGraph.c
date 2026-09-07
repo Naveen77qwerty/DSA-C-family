@@ -1,3 +1,7 @@
+// Weighted version of EdgeListGraph.c - flat array of (src, dest, weight)
+// triples. Same tradeoff as the unweighted edge list: cheap to append
+// and easy to sort by weight (which is exactly what Kruskal's algorithm
+// wants), but useless if you need fast per-vertex neighbor lookups.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -6,7 +10,7 @@
 
 struct Edge {
   int src, dest, weight;
-}; 
+};
 
 struct Graph {
   int numVertices;

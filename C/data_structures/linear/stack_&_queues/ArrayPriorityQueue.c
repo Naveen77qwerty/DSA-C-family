@@ -1,3 +1,8 @@
+// Priority queue backed by a plain unsorted array. Insert is O(1) since
+// we just drop the value at the end, but that pushes the cost onto
+// peekMax/extractMax which both have to scan the whole array to find
+// the max - O(n). A real priority queue would use a heap to get both
+// operations down to O(log n), this version trades that for simplicity.
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -46,6 +51,8 @@ int extractMax(struct PriorityQueue *pq) {
       maxIndex = i;
 
   int maxValue = pq->arr[maxIndex];
+  // shift everything after the max left by one to fill the gap and
+  // keep the array packed with no holes
   for (int i = maxIndex; i < pq->size - 1; i++)
     pq->arr[i] = pq->arr[i + 1];
   pq->size--;

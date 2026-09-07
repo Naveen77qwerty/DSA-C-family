@@ -1,9 +1,18 @@
+// Dijkstra's shortest path from a single source.
+// Greedy idea: once a vertex has the smallest tentative distance among
+// all unvisited ones, that distance is already final - nothing left
+// unvisited can offer a shorter route to it since all edge weights are
+// non-negative. This is the array-scan version, so picking the next
+// vertex is O(V) each round -> O(V^2) total instead of the O(E log V)
+// you'd get with a real priority queue.
 #include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 
 #include "../../data_structures/non-linear/Graphs/WeightedAdjacencyListGraph.c"
 
+// linear scan for the closest unvisited vertex - stand-in for a
+// min-heap extract-min, just simpler to read for a learning repo
 int minDistance(int dist[], bool visited[], int numVertices) {
   int min = INT_MAX, minIndex = -1;
   for (int v = 0; v < numVertices; v++) {
@@ -31,12 +40,16 @@ void dijkstra(struct Graph *graph, int src) {
   }
   dist[src] = 0;
 
+  // one vertex gets locked in (visited) per round, so V-1 rounds
+  // covers everyone reachable from src
   for (int count = 0; count < graph->numVertices - 1; count++) {
     int u = minDistance(dist, visited, graph->numVertices);
     if (u == -1)
-      break;
+      break;  // remaining vertices are unreachable, nothing more to do
     visited[u] = true;
 
+    // relax every neighbor of u - if going through u beats what we
+    // already had recorded for v, update it
     struct AdjNode *temp = graph->adjLists[u];
     while (temp != NULL) {
       int v = temp->vertex;

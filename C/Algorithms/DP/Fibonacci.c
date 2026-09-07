@@ -1,3 +1,6 @@
+// Fibonacci via bottom-up DP instead of naive recursion - naive doubles
+// the work at every level (O(2^n)), this just fills a table left to
+// right in O(n) since each number only depends on the two before it.
 #include <stdio.h>
 
 long long fibonacci(int n) {

@@ -1,3 +1,9 @@
+// Huffman Coding - builds an optimal prefix-free binary code so
+// frequent characters get shorter bit strings. Greedy idea: repeatedly
+// merge the two least-frequent nodes into a new parent; because those
+// two are the cheapest possible pair, they end up deepest in the tree,
+// which is exactly what you want for minimizing expected code length.
+// O(n log n) using a min-heap for the repeated extract-min/insert.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -6,9 +12,11 @@
 struct Node {
   char ch;
   int freq;
-  struct Node *left, *right;
+  struct Node *left, *right;  // NULL/NULL means this is a leaf (real character)
 };
 
+// binary heap stored as a flat array, standard trick:
+// parent of i is (i-1)/2, children are 2i+1 and 2i+2
 struct MinHeap {
   int size;
   struct Node *nodes[MAX_CHARS];
@@ -29,6 +37,8 @@ void swapNodes(struct Node **a, struct Node **b) {
   *b = temp;
 }
 
+// sift a node down until both children are >= it - restores heap
+// order after we swap the root out during extractMin
 void heapifyDown(struct MinHeap *heap, int idx) {
   int smallest = idx;
   int left = 2 * idx + 1;
@@ -45,6 +55,8 @@ void heapifyDown(struct MinHeap *heap, int idx) {
   }
 }
 
+// bubble a freshly inserted node up until its parent is smaller or
+// we hit the root
 void heapifyUp(struct MinHeap *heap, int idx) {
   while (idx > 0 && heap->nodes[(idx - 1) / 2]->freq > heap->nodes[idx]->freq) {
     swapNodes(&heap->nodes[idx], &heap->nodes[(idx - 1) / 2]);
@@ -58,6 +70,8 @@ void insertHeap(struct MinHeap *heap, struct Node *node) {
   heapifyUp(heap, heap->size - 1);
 }
 
+// pull the lowest-frequency node out, then plug the last element into
+// the hole and sift it down - the usual array-heap removal trick
 struct Node *extractMin(struct MinHeap *heap) {
   struct Node *min = heap->nodes[0];
   heap->nodes[0] = heap->nodes[heap->size - 1];
@@ -66,6 +80,8 @@ struct Node *extractMin(struct MinHeap *heap) {
   return min;
 }
 
+// walk root to leaf, left = 0, right = 1 - the path to each leaf
+// *is* that character's Huffman code
 void printCodes(struct Node *root, int code[], int depth) {
   if (root->left == NULL && root->right == NULL) {
     printf("%c: ", root->ch);
@@ -85,9 +101,13 @@ void huffmanCoding(char chars[], int freq[], int n) {
   struct MinHeap heap;
   heap.size = 0;
 
+  // start with one leaf per character
   for (int i = 0; i < n; i++)
     insertHeap(&heap, createNode(chars[i], freq[i], NULL, NULL));
 
+  // repeatedly merge the two cheapest nodes into a combined parent -
+  // this is the actual greedy step, and it's what makes rare
+  // characters end up furthest from the root (longest codes)
   while (heap.size > 1) {
     struct Node *left = extractMin(&heap);
     struct Node *right = extractMin(&heap);

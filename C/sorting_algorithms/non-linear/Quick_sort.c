@@ -7,9 +7,14 @@ void print(int arr[], int size) {
   printf("\n");
 }
 
+// Lomuto partition scheme: pick the last element as the pivot, then walk
+// the array pushing everything smaller than the pivot to the left side
+// (tracked by i). By the end, everything left of i+1 is < pivot and
+// everything from i+1 to end-1 is >= pivot, so dropping the pivot into
+// slot i+1 puts it exactly where it belongs.
 int partition(int arr[], int start, int end) {
   int pivot = arr[end];
-  int i = start - 1;
+  int i = start - 1;  // boundary of the "smaller than pivot" region
   for (int j = start; j < end; j++) {
     if (arr[j] < pivot) {
       i++;
@@ -18,6 +23,7 @@ int partition(int arr[], int start, int end) {
       arr[j] = temp;
     }
   }
+  // pivot's final resting spot is right after the last small element
   i++;
   int temp = arr[i];
   arr[i] = arr[end];
@@ -26,9 +32,12 @@ int partition(int arr[], int start, int end) {
 }
 
 void quick_sort(int arr[], int start, int end) {
+  // base case: zero or one element in this range, nothing to do
   if (start >= end)
     return;
   int pivot = partition(arr, start, end);
+  // pivot is already in its final spot, so we only need to recurse
+  // on the two sides around it, never touching it again
   quick_sort(arr, start, pivot - 1);
   quick_sort(arr, pivot + 1, end);
 }

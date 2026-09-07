@@ -1,14 +1,23 @@
+// Boruvka's algorithm for Minimum Spanning Tree.
+// Different flavor from Kruskal/Prim: instead of growing one tree edge
+// by edge, every component picks its own cheapest outgoing edge
+// *simultaneously* each round, and we merge all of them at once. Number
+// of components at least halves every round, so this finishes in
+// O(E log V) rounds of O(E) scans.
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "../../data_structures/non-linear/Graphs/WeightedGraph.c"
 
+// standard union-find "find root" with path not compressed here -
+// fine since graphs in these demos are tiny, wouldn't fly at scale
 int find(int parent[], int i) {
   while (parent[i] != i)
     i = parent[i];
   return i;
 }
 
+// union by rank keeps the trees shallow so find() stays cheap
 void unionSets(int parent[], int rank[], int x, int y) {
   if (rank[x] < rank[y]) {
     parent[x] = y;
@@ -30,18 +39,23 @@ void boruvka(struct Graph *graph) {
   int numComponents = graph->numVertices;
   int totalWeight = 0;
 
+  // each pass shrinks numComponents by at least half, since every
+  // surviving component contributes one new edge into the forest
   while (numComponents > 1) {
+    // cheapest[component] = index of that component's best edge out, so far
     int cheapest[MAX_VERTICES];
     for (int i = 0; i < graph->numVertices; i++)
       cheapest[i] = -1;
 
+    // scan every edge once and let each side's component claim it
+    // if it's the cheapest thing that component has seen this round
     for (int i = 0; i < graph->numEdges; i++) {
       struct Edge e = graph->edges[i];
       int set1 = find(parent, e.src);
       int set2 = find(parent, e.dest);
 
       if (set1 == set2)
-        continue;
+        continue;  // already the same tree, adding it would make a cycle
 
       if (cheapest[set1] == -1 || graph->edges[cheapest[set1]].weight > e.weight)
         cheapest[set1] = i;
@@ -49,6 +63,7 @@ void boruvka(struct Graph *graph) {
         cheapest[set2] = i;
     }
 
+    // now actually merge everyone with their chosen cheapest edge
     for (int i = 0; i < graph->numVertices; i++) {
       if (cheapest[i] == -1)
         continue;
@@ -57,6 +72,9 @@ void boruvka(struct Graph *graph) {
       int set1 = find(parent, e.src);
       int set2 = find(parent, e.dest);
 
+      // re-check set1 != set2: two components might have both picked
+      // the same connecting edge as their cheapest, so by the time we
+      // get here the merge may already have happened
       if (set1 != set2) {
         printf("%d - %d : %d\n", e.src, e.dest, e.weight);
         totalWeight += e.weight;

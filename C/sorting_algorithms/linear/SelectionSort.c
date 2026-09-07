@@ -1,3 +1,8 @@
+// Selection Sort - scan the unsorted tail for the smallest value and
+// swap it into place at the front, one slot at a time. Always does
+// O(n^2) comparisons no matter the input, but only O(n) swaps total,
+// which used to matter when writes were expensive. Not stable (the
+// swap can jump an equal element past another one), sorts in place.
 #include <stdio.h>
 void print(int arr[], int size) {
   for (int i = 0; i < size; i++) {
@@ -8,11 +13,13 @@ void print(int arr[], int size) {
 int selection_sort(int arr[], int size) {
   for (int i = 0; i < size; i++) {
     int min_index = i;
+    // find the smallest value left in the unsorted part, arr[i..size)
     for (int j = i + 1; j < size; j++) {
       if (arr[j] < arr[min_index]) {
         min_index = j;
       }
     }
+    // one swap per outer iteration puts that minimum where it belongs
     int temp = arr[i];
     arr[i] = arr[min_index];
     arr[min_index] = temp;

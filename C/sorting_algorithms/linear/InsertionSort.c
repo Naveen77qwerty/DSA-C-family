@@ -1,3 +1,7 @@
+// Insertion Sort - grow a sorted prefix one element at a time by picking
+// the next value and sliding it left past everything bigger than it.
+// Think of sorting a hand of playing cards. O(n^2) average/worst but
+// close to O(n) on nearly-sorted input, stable, sorts in place.
 #include <stdio.h>
 void print(int arr[], int size) {
   for (int i = 0; i < size; i++) {
@@ -7,13 +11,14 @@ void print(int arr[], int size) {
 }
 int insertion_sort(int arr[], int size) {
   for (int i = 0; i < size; i++) {
-    int key = arr[i];
+    int key = arr[i];  // the card we're about to insert
     int j = i - 1;
+    // shift everything bigger than key one slot right to make room
     while (j >= 0 && arr[j] > key) {
       arr[j + 1] = arr[j];
       j--;
     }
-    arr[j + 1] = key;
+    arr[j + 1] = key;  // drop key into the gap we just opened up
   }
   print(arr, size);
   return 0;

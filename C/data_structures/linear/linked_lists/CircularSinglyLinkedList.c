@@ -1,3 +1,9 @@
+// Circular singly linked list - the tail's next pointer loops back to
+// head instead of terminating in NULL. That makes "back to the start"
+// traversal cheap and lets insertLast be O(1) since we always keep a
+// tail pointer around, but every deletion still needs to know the node
+// *before* the one it's removing (no prev pointer to shortcut with), so
+// those stay O(n) except for deleteFirst.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -27,9 +33,11 @@ struct Node *createNode(int value) {
 struct Node *insertFirst(struct SinglyCircularLinkedList *list, int value) {
   struct Node *newNode = createNode(value);
   if (list->head == NULL) {
+    // lone node points to itself - that's the ring closing on itself
     list->head = list->tail = newNode;
     newNode->next = newNode;
   } else {
+    // new node goes before the old head, but tail still has to point at it
     newNode->next = list->head;
     list->tail->next = newNode;
     list->head = newNode;
@@ -79,6 +87,7 @@ struct Node *deleteFirst(struct SinglyCircularLinkedList *list) {
   if (list->head == NULL)
     return NULL;
   if (list->head == list->tail) {
+    // last node standing - removing it leaves an empty list
     printf("Deleted value : %d\n", list->head->data);
     free(list->head);
     list->head = list->tail = NULL;
@@ -87,7 +96,7 @@ struct Node *deleteFirst(struct SinglyCircularLinkedList *list) {
   }
   struct Node *tempNode = list->head;
   list->head = list->head->next;
-  list->tail->next = list->head;
+  list->tail->next = list->head;  // keep the ring closed after head moves
   printf("Deleted value : %d\n", tempNode->data);
   free(tempNode);
   list->size--;
@@ -103,6 +112,8 @@ struct Node *deleteLast(struct SinglyCircularLinkedList *list) {
     list->head = list->tail = NULL;
     return NULL;
   }
+  // no prev pointer, so we have to walk from head to find the node
+  // right before tail - that's the O(n) cost of removing from the end
   struct Node *tempNode = list->head;
   while (tempNode->next != list->tail)
     tempNode = tempNode->next;
@@ -153,6 +164,8 @@ void traverse(struct SinglyCircularLinkedList *list) {
     printf("Empty\n");
     return;
   }
+  // do/while because checking "tempNode != list->head" up front would
+  // immediately be true and print nothing
   struct Node *tempNode = list->head;
   do {
     printf("%d -> ", tempNode->data);

@@ -1,3 +1,8 @@
+// Bare-bones FIFO queue on a singly linked list, no tail pointer at all.
+// That keeps the struct dead simple but means enqueue has to walk the
+// whole list every time to find the end - O(n) instead of the O(1) you'd
+// get by tracking a tail (see CircularQueue.c for that version). dequeue
+// stays O(1) since removing from the front never needs a lookup.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,6 +23,7 @@ struct Node *enqueue(struct Node *head, int value) {
   struct Node *newNode = createNode(value);
   if (head == NULL)
     return newNode;
+  // no tail pointer means we have to walk to the end every single time
   struct Node *temp = head;
   while (temp->next != NULL)
     temp = temp->next;

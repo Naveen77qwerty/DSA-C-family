@@ -1,3 +1,10 @@
+// Priority queue built on a plain BST rather than a heap. The max is
+// always the rightmost node (BST property: everything in a right
+// subtree is bigger), so peekMax/extractMax just walk right until they
+// run out of tree. That's O(h) where h is the tree height - O(log n)
+// if the tree happens to stay balanced, but degrades to O(n) on
+// sorted/adversarial insert order since there's no rebalancing here
+// (compare with AVLTree.c, which would keep h bounded).
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +29,8 @@ struct TreeNode *newNode(int data) {
   return node;
 }
 
+// standard BST insert - smaller goes left, everything else (including
+// ties) goes right, which is also why the max always ends up rightmost
 struct TreeNode *insertNode(struct TreeNode *node, int data) {
   if (node == NULL)
     return newNode(data);
@@ -44,6 +53,9 @@ struct TreeNode *findMax(struct TreeNode *node) {
   return node;
 }
 
+// once we hit the rightmost node, its left subtree (if any) just slots
+// into where it used to be - no other rebalancing needed since a max
+// node can't have a right child by definition
 struct TreeNode *deleteMax(struct TreeNode *node) {
   if (node->right == NULL) {
     struct TreeNode *left = node->left;

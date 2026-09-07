@@ -1,3 +1,16 @@
+// Red-black tree - a self-balancing BST that keeps itself roughly
+// balanced through a set of coloring rules instead of tracking exact
+// heights like an AVL tree: root is black, red nodes can't have red
+// children, and every path from a node to its descendant NULLs passes
+// through the same number of black nodes. Those rules cap the height at
+// 2*log(n+1), so search/insert/delete stay O(log n) even in the worst
+// case, with fewer rotations on average than an AVL tree (at the cost
+// of being slightly less tightly balanced).
+//
+// This implementation uses a single shared sentinel "nil" node instead
+// of NULL for every leaf/missing-child slot - that way every real node
+// can safely read nil->color (always BLACK) without a NULL check, which
+// simplifies the fixup logic a lot.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +25,7 @@ struct Node {
 
 struct RBTree {
   struct Node *root;
-  struct Node *nil;
+  struct Node *nil;  // shared sentinel standing in for every NULL leaf
 };
 
 struct RBTree *createTree() {
@@ -25,6 +38,10 @@ struct RBTree *createTree() {
   return tree;
 }
 
+// brand new nodes always start RED - inserting a black node would
+// change the black-height on that path and force a fixup no matter
+// what, whereas a red node only risks breaking the "no red-red" rule,
+// which is a cheaper problem to fix
 struct Node *createNode(struct RBTree *tree, int data) {
   struct Node *node = (struct Node *)malloc(sizeof(struct Node));
   node->data = data;
@@ -33,6 +50,10 @@ struct Node *createNode(struct RBTree *tree, int data) {
   return node;
 }
 
+// standard tree rotation, same shape as the one in AVLTree.c - x drops
+// down, its right child y takes its place, y's old left subtree
+// becomes x's new right subtree. Doesn't touch colors itself, that's
+// the fixup functions' job.
 void leftRotate(struct RBTree *tree, struct Node *x) {
   struct Node *y = x->right;
   x->right = y->left;
@@ -51,6 +72,7 @@ void leftRotate(struct RBTree *tree, struct Node *x) {
   x->parent = y;
 }
 
+// mirror image of leftRotate
 void rightRotate(struct RBTree *tree, struct Node *x) {
   struct Node *y = x->left;
   x->left = y->right;
@@ -69,6 +91,15 @@ void rightRotate(struct RBTree *tree, struct Node *x) {
   x->parent = y;
 }
 
+// after inserting red node z, we might have two reds in a row (z and
+// its parent), which breaks the rules - this walks up fixing that.
+// Three shapes depending on the uncle (parent's sibling):
+//   - uncle is RED: recolor parent+uncle black, grandparent red, and
+//     shove the problem up to the grandparent (may cascade further up)
+//   - uncle is BLACK, z is a "zig-zag" from its grandparent: rotate z's
+//     parent first to straighten the line, then fall through to...
+//   - uncle is BLACK, straight line: recolor parent/grandparent and
+//     rotate the grandparent - fixed for good, no more cascading
 void insertFixup(struct RBTree *tree, struct Node *z) {
   while (z->parent->color == RED) {
     if (z->parent == z->parent->parent->left) {
@@ -88,6 +119,7 @@ void insertFixup(struct RBTree *tree, struct Node *z) {
         rightRotate(tree, z->parent->parent);
       }
     } else {
+      // mirror of the block above, left/right swapped
       struct Node *uncle = z->parent->parent->left;
       if (uncle->color == RED) {
         z->parent->color = BLACK;
@@ -105,9 +137,13 @@ void insertFixup(struct RBTree *tree, struct Node *z) {
       }
     }
   }
+  // root is always black regardless of what the loop above did
   tree->root->color = BLACK;
 }
 
+// plain BST-style insert (walk down comparing, drop in at the first
+// nil slot) followed by the color fixup - duplicates are silently
+// dropped rather than inserted anywhere
 void insert(struct RBTree *tree, int data) {
   struct Node *z = createNode(tree, data);
   struct Node *y = tree->nil;
@@ -136,6 +172,9 @@ void insert(struct RBTree *tree, int data) {
   insertFixup(tree, z);
 }
 
+// swaps the subtree rooted at u for the one rooted at v by rewiring
+// u's parent to point at v - doesn't touch v's children, callers are
+// expected to fix those up separately
 void transplant(struct RBTree *tree, struct Node *u, struct Node *v) {
   if (u->parent == tree->nil)
     tree->root = v;
@@ -146,12 +185,19 @@ void transplant(struct RBTree *tree, struct Node *u, struct Node *v) {
   v->parent = u->parent;
 }
 
+// leftmost node of a subtree - the smallest value in it
 struct Node *minimum(struct RBTree *tree, struct Node *node) {
   while (node->left != tree->nil)
     node = node->left;
   return node;
 }
 
+// x is carrying an "extra" unit of black-height that needs to be
+// pushed off onto a sibling or absorbed by a rotation - this runs
+// whenever a delete removed a black node, since that would otherwise
+// leave x's side of the tree with fewer black nodes on its paths than
+// the other side. Four sibling shapes, same rotate-and-recolor pattern
+// as insertFixup but mirrored for deletion's needs.
 void deleteFixup(struct RBTree *tree, struct Node *x) {
   while (x != tree->root && x->color == BLACK) {
     if (x == x->parent->left) {
@@ -207,6 +253,8 @@ void deleteFixup(struct RBTree *tree, struct Node *x) {
   x->color = BLACK;
 }
 
+// ordinary BST search - relies on tree->nil acting as a well-behaved
+// dead end so the loop condition doesn't need a separate NULL check
 struct Node *findNode(struct RBTree *tree, int key) {
   struct Node *node = tree->root;
   while (node != tree->nil && node->data != key) {
@@ -220,6 +268,11 @@ struct Node *findNode(struct RBTree *tree, int key) {
 
 bool search(struct RBTree *tree, int key) { return findNode(tree, key) != NULL; }
 
+// standard BST delete (same three cases as any BST: no children, one
+// child, two children handled via successor) but tracked through y/x
+// so we know exactly which node's color got removed and which node
+// took its structural place - if a BLACK node was removed, calling
+// deleteFixup on x is what repairs the black-height violation it left behind
 void deleteKey(struct RBTree *tree, int key) {
   struct Node *z = findNode(tree, key);
   if (z == NULL) {
@@ -238,6 +291,8 @@ void deleteKey(struct RBTree *tree, int key) {
     x = z->left;
     transplant(tree, z, z->left);
   } else {
+    // two children: y (the successor) is what actually gets spliced
+    // out of its original spot, and its value effectively replaces z's
     y = minimum(tree, z->right);
     yOriginalColor = y->color;
     x = y->right;
@@ -261,6 +316,8 @@ void deleteKey(struct RBTree *tree, int key) {
     deleteFixup(tree, x);
 }
 
+// sorted-order traversal, doubles as a quick visual sanity check on
+// the coloring since it prints each value's color alongside it
 void inorder(struct RBTree *tree, struct Node *node) {
   if (node == tree->nil)
     return;

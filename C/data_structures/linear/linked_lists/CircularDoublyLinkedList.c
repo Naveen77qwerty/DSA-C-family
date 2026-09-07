@@ -1,3 +1,9 @@
+// Circular doubly linked list - like a regular doubly linked list except
+// the tail wraps back around to the head (and vice versa), so there's no
+// NULL terminator to walk off of. That's handy for traversal in either
+// direction starting from any node, but it means every insert/delete has
+// to be careful to keep both wrap-around links consistent. Insert/delete
+// at head or tail are O(1); by position or by key are O(n).
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,7 +17,7 @@ struct Node {
 
 struct DoublyCircularLinkedList {
   struct Node *head;
-  struct Node *tail;
+  struct Node *tail;  // kept explicitly so insertLast/deleteLast don't need a full walk
   int size;
 };
 
@@ -30,9 +36,12 @@ struct Node *createNode(int value) {
 struct Node *insertFirst(struct DoublyCircularLinkedList *list, int value) {
   struct Node *newNode = createNode(value);
   if (list->head == NULL) {
+    // first node in the list points to itself both ways - that's what
+    // "circular" means when there's only one element
     list->head = list->tail = newNode;
     newNode->next = newNode->prev = newNode;
   } else {
+    // splice newNode in between tail and old head, then move head
     newNode->next = list->head;
     newNode->prev = list->tail;
     list->tail->next = newNode;
@@ -65,6 +74,9 @@ struct Node *insertAt(struct DoublyCircularLinkedList *list, int position,
     return insertFirst(list, value);
   }
 
+  // walk to the node just before the target position - the loop bails
+  // out early via tempNode->next != list->head so we don't spin forever
+  // on the ring if position is bogus
   struct Node *tempNode = list->head;
   int count = 0;
   while (count < position - 1 && tempNode->next != list->head) {
@@ -95,6 +107,7 @@ struct Node *deleteFirst(struct DoublyCircularLinkedList *list) {
     return NULL;
   struct Node *tempNode = list->head;
   if (list->head == list->tail) {
+    // only node in the list - deleting it empties the whole thing
     printf("Deleted value : %d\n", tempNode->data);
     free(tempNode);
     list->head = list->tail = NULL;
@@ -102,6 +115,7 @@ struct Node *deleteFirst(struct DoublyCircularLinkedList *list) {
   }
   printf("Deleted value : %d\n", tempNode->data);
   list->head = list->head->next;
+  // re-stitch the wrap-around links now that head has moved
   list->tail->next = list->head;
   list->head->prev = list->tail;
 
@@ -166,6 +180,8 @@ struct Node *deleteKey(struct DoublyCircularLinkedList *list, int deleteData) {
   if (list->head == NULL)
     return NULL;
 
+  // do/while because on a ring there's no natural "stop" condition other
+  // than getting back to where we started
   struct Node *tempNode = list->head;
   do {
     if (tempNode->data == deleteData) {
@@ -260,14 +276,17 @@ struct Node *reverse(struct DoublyCircularLinkedList *list) {
     printf("Empty List\n");
     return NULL;
   }
+  // just swap next/prev on every node - since it's circular there's no
+  // NULL end to worry about, we just walk until we're back at the start
   struct Node *current = list->head;
   struct Node *tempNode = NULL;
   do {
     tempNode = current->prev;
     current->prev = current->next;
     current->next = tempNode;
-    current = current->prev;
+    current = current->prev;  // "prev" is now the old "next", so this still moves forward
   } while (current != list->head);
+  // head and tail swap roles once the direction flips
   tempNode = list->head;
   list->head = list->tail;
   list->tail = tempNode;

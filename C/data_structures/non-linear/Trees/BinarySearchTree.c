@@ -1,3 +1,9 @@
+// Plain (unbalanced) BST: left subtree always smaller, right subtree
+// always bigger. That invariant is what makes search/insert O(log n)
+// on a well-shaped tree, but nothing here rebalances after insert or
+// delete, so feeding it already-sorted data degenerates it into a
+// straight line and every op becomes O(n) - compare with AVLTree.c,
+// which fixes exactly this problem.
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -8,6 +14,7 @@ typedef struct Node {
   struct Node *right;
 } Node;
 
+// small linked-list queue used only for the level-order traversal below
 typedef struct QNode {
   Node *data;
   struct QNode *next;
@@ -57,6 +64,9 @@ Node *createNode(int data) {
   return n;
 }
 
+// walk down comparing against each node until we hit an empty spot -
+// duplicates (data == root->data) silently fall through and don't get
+// inserted anywhere
 Node *insert(Node *root, int data) {
   if (root == NULL)
     return createNode(data);
@@ -91,6 +101,9 @@ void postOrder(Node *root) {
   }
 }
 
+// BFS across the tree using the little queue up top - visits nodes
+// depth by depth left-to-right, unlike the recursive traversals above
+// which go depth-first
 void levelOrder(Node *root) {
   if (root == NULL)
     return;
@@ -107,6 +120,11 @@ void levelOrder(Node *root) {
   printf("\n");
 }
 
+// three cases: leaf just gets freed, one-or-more children means we
+// borrow a value from a neighbor (successor if there's a right
+// subtree, otherwise predecessor) and delete that neighbor instead -
+// it's guaranteed to have at most one child so the recursion bottoms
+// out cleanly
 Node *delete(Node *root, int key) {
   if (root == NULL)
     return root;
@@ -131,6 +149,7 @@ Node *delete(Node *root, int key) {
   return root;
 }
 
+// smallest value bigger than root->data - leftmost node of the right subtree
 int successor(Node *root) {
   root = root->right;
   while (root->left != NULL)
@@ -138,6 +157,7 @@ int successor(Node *root) {
   return root->data;
 }
 
+// largest value smaller than root->data - rightmost node of the left subtree
 int predecessor(Node *root) {
   root = root->left;
   while (root->right != NULL)

@@ -1,3 +1,6 @@
+// LIFO stack on a singly linked list - head IS the top, so push/pop only
+// ever touch the front node and stay O(1). No tail pointer needed since
+// we never care about the far end.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +19,7 @@ struct Node *createNode(int value) {
 
 struct Node *push(struct Node *head, int value) {
   struct Node *newNode = createNode(value);
-  newNode->next = head;
+  newNode->next = head;  // new node takes over as the top
   head = newNode;
   return head;
 }

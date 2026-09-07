@@ -1,3 +1,8 @@
+// Standard doubly linked list. The prev pointer is what buys us backward
+// traversal and O(1) deletion once you already have a pointer to the
+// node, at the cost of one extra pointer per node to keep in sync on
+// every insert/delete. Head/tail ops are O(1), search/insertAt/deleteAt
+// are O(n) since we still have to walk from an end to find a position.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -64,6 +69,7 @@ struct Node *insertAfter(struct DoublyLinkedList *list, int afterValue,
     return NULL;
   }
 
+  // inserting after the tail is really just an append, handle it as such
   if (target == list->tail)
     return insertLast(list, value);
 
@@ -153,6 +159,8 @@ struct Node *deleteAt(struct DoublyLinkedList *list, int position) {
     tempNode = tempNode->next;
   }
 
+  // classic unlink: neighbors point past tempNode, no need to touch
+  // tempNode itself since it's about to be freed
   tempNode->prev->next = tempNode->next;
   tempNode->next->prev = tempNode->prev;
 
@@ -222,6 +230,8 @@ struct Node *update(struct DoublyLinkedList *list, int oldValue, int newValue) {
 }
 
 struct Node *reverse(struct DoublyLinkedList *list) {
+  // swap next/prev at every node, walking via the (soon-to-be-old) next
+  // pointer before it gets overwritten
   struct Node *curr = list->head;
   struct Node *tempNode = NULL;
 
@@ -229,9 +239,11 @@ struct Node *reverse(struct DoublyLinkedList *list) {
     tempNode = curr->prev;
     curr->prev = curr->next;
     curr->next = tempNode;
-    curr = curr->prev;
+    curr = curr->prev;  // this is the old "next", direction of travel unchanged
   }
 
+  // tempNode ends up holding the last node processed (the new head's
+  // predecessor state), so its prev field points at the new head
   if (tempNode != NULL) {
     list->tail = list->head;
     list->head = tempNode->prev;
@@ -239,6 +251,8 @@ struct Node *reverse(struct DoublyLinkedList *list) {
   return list->head;
 }
 
+// deep copy: builds a brand new list with its own nodes rather than
+// aliasing the original's pointers
 struct Node *copy(struct DoublyLinkedList *list,
                   struct DoublyLinkedList *copyList) {
   *copyList = initList();

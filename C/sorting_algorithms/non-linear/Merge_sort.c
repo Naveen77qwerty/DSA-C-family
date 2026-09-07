@@ -11,6 +11,9 @@ void print(int arr[], int size) {
 // Merge two sorted arrays into a single sorted array
 void merger(int left[], int leftsize, int right[], int rightsize, int arr[]) {
   int i = 0, j = 0, k = 0;
+  // walk both halves in lockstep, always taking the smaller front element -
+  // using <= (not <) keeps equal elements from the left half going first,
+  // which is what makes this merge stable
   while (i < leftsize && j < rightsize) {
     if (left[i] <= right[j]) {
       arr[k++] = left[i++];
@@ -18,6 +21,8 @@ void merger(int left[], int leftsize, int right[], int rightsize, int arr[]) {
       arr[k++] = right[j++];
     }
   }
+  // one side runs out first, so just dump whatever's left of the other -
+  // it's already sorted, nothing left to compare against
   while (i < leftsize) {
     arr[k++] = left[i++];
   }
@@ -28,6 +33,7 @@ void merger(int left[], int leftsize, int right[], int rightsize, int arr[]) {
 
 // Recursive merge sort function
 void merge_sort(int arr[], int size) {
+  // base case: a single element (or empty array) is trivially sorted
   if (size <= 1)
     return;
 
@@ -39,6 +45,8 @@ void merge_sort(int arr[], int size) {
   for (int i = mid; i < size; i++)
     right[i - mid] = arr[i];
 
+  // sort each half independently, then merge - the recursion keeps
+  // splitting until we hit single elements, then merges climb back up
   merge_sort(left, mid);
   merge_sort(right, size - mid);
   merger(left, mid, right, size - mid, arr);
