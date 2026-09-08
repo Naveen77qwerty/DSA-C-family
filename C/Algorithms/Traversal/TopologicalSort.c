@@ -19,7 +19,7 @@ struct AdjNode {
 
 struct Graph {
   int numVertices;
-  struct AdjNode *adjLists[MAX_VERTICES];
+  struct AdjNode *adjLists[MAX_VERTICES];  // adjLists[v] = head of v's outgoing-edge list
 };
 
 struct AdjNode *createAdjNode(int vertex) {

@@ -15,6 +15,8 @@ void print(int arr[], int size) {
   printf("\n");
 }
 
+// need the max (and min, below) to size the count array to the exact
+// value range and to know how far to shift indices
 int get_max(int arr[], int size) {
   int max = arr[0];
   for (int i = 1; i < size; i++) {
