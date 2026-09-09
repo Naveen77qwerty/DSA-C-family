@@ -1,0 +1,28 @@
+
+Already implemented in the repo
+
+- Topological Sorting (Kahn's/BFS variant) — Algorithms/Traversal/TopologicalSort.{c,cpp}
+- Boruvka's Algorithm (MST) — Algorithms/Greedy/Boruvka.{c,cpp}
+- Huffman Compression Algorithm — Algorithms/Greedy/HuffmanCoding.{c,cpp}
+- A* Search Algorithm — Algorithms/BranchAndBound/AStar.{c,cpp}
+- Floyd-Warshall Algorithm — Algorithms/DP/FloydWarshall.{c,cpp}
+- Bellman-Ford Algorithm — Algorithms/DP/BellmanFord.{c,cpp}
+- Dijkstra's Algorithm — Algorithms/Greedy/Dijkstra.{c,cpp}
+- BFS and DFS for Graphs (DFS is recursive only) — Algorithms/Traversal/BFS.{c,cpp}, DFS.{c,cpp}
+- Binary Search (plain array — not the matrix variants) — Searching_algorithms/BinarySearch.{c,cpp}, Algorithms/DivideAndConquer/BinarySearch.{c,cpp}
+- MinHeap, MaxHeap and PriorityQueue — sorting_algorithms/non-linear/Heap_sort.{c,cpp}, data_structures/non-linear/Priority_Queue/*
+- B-Tree and B+ Tree — data_structures/non-linear/Trees/BTree.{c,cpp}, B+Tree.{c,cpp}
+- Red-Black Tree — data_structures/non-linear/Trees/RedBlackTree.{c,cpp}
+- AVL Tree — data_structures/non-linear/Trees/AVLTree.{c,cpp}
+- Kruskal's Algorithm with Union-Find (MST) — Algorithms/Greedy/Kruskal.{c,cpp}
+- Prim's Algorithm (MST) — Algorithms/Greedy/Prim.{c,cpp}
+
+Not yet implemented (still open per the issue lists)
+
+Topological Sort (DFS variant), KMP, Rabin-Karp, Iterative DFS, Binary Search in row/col-sorted matrix,
+Binary Search for NxN matrix/order-agnostic, Fenwick Tree, Floyd's Cycle Detection, Patricia Tree,
+Merkle Tree, Binary Space Partitioning Trees, Skip List, Rope, Bloom Filter, Segment Tree,
+Iterative/Recursive Binary Tree Traversal (dedicated files),
+Boyer-Moore, Multithreaded Merge Sort, Tarjan's Algorithm, Kosaraju's Algorithm,
+ Cycle Detection in Directed Graph,
+Bipartite Graph detection, Cycle Detection in Undirected Graph (BFS & DFS).
