@@ -16,13 +16,16 @@ Already implemented in the repo
 - AVL Tree — data_structures/non-linear/Trees/AVLTree.{c,cpp}
 - Kruskal's Algorithm with Union-Find (MST) — Algorithms/Greedy/Kruskal.{c,cpp}
 - Prim's Algorithm (MST) — Algorithms/Greedy/Prim.{c,cpp}
+- Topological Sort (DFS variant) — Algorithms/Traversal/TopologicalSortDFS.{c,cpp}
+- Iterative DFS — Algorithms/Traversal/IterativeDFS.{c,cpp}
 
 Not yet implemented (still open per the issue lists)
 
-Topological Sort (DFS variant), KMP, Rabin-Karp, Iterative DFS, Binary Search in row/col-sorted matrix,
+KMP, Rabin-Karp, Binary Search in row/col-sorted matrix,
 Binary Search for NxN matrix/order-agnostic, Fenwick Tree, Floyd's Cycle Detection, Patricia Tree,
 Merkle Tree, Binary Space Partitioning Trees, Skip List, Rope, Bloom Filter, Segment Tree,
 Iterative/Recursive Binary Tree Traversal (dedicated files),
 Boyer-Moore, Multithreaded Merge Sort, Tarjan's Algorithm, Kosaraju's Algorithm,
  Cycle Detection in Directed Graph,
-Bipartite Graph detection, Cycle Detection in Undirected Graph (BFS & DFS).
+Bipartite Graph detection, Cycle Detection in Undirected Graph (BFS & DFS),
+Disjoint Set / Union-Find as a standalone data structure (currently only embedded inside Kruskal.{c,cpp}).
