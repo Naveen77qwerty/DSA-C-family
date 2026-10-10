@@ -18,13 +18,15 @@ Already implemented in the repo
 - Prim's Algorithm (MST) — Algorithms/Greedy/Prim.{c,cpp}
 - Topological Sort (DFS variant) — Algorithms/Traversal/TopologicalSortDFS.{c,cpp}
 - Iterative DFS — Algorithms/Traversal/IterativeDFS.{c,cpp}
-
+- Binary Search in row/col-sorted matrix — Searching_algorithms/RowColMatrixSearch.{c,cpp}, Searching_algorithms/MatrixBinarySearch.{c,cpp}
+- Floyd's Cycle Detection — data_structures/linear/linked_lists/FloydCycleDetection.{c,cpp}, Algorithms/Traversal/FloydCycleDetection.{c,cpp}
+- Iterative/Recursive Binary Tree Traversal (dedicated files) — Algorithms/Traversal/RecursiveBinaryTreeTraversal.{c,cpp}, Algorithms/Traversal/IterativeBinaryTreeTraversal.{c,cpp}
 Not yet implemented (still open per the issue lists)
 
-KMP, Rabin-Karp, Binary Search in row/col-sorted matrix,
-Binary Search for NxN matrix/order-agnostic, Fenwick Tree, Floyd's Cycle Detection, Patricia Tree,
+KMP, Rabin-Karp,
+Binary Search for NxN matrix/order-agnostic, Fenwick Tree, Patricia Tree,
 Merkle Tree, Binary Space Partitioning Trees, Skip List, Rope, Bloom Filter, Segment Tree,
-Iterative/Recursive Binary Tree Traversal (dedicated files),
+,
 Boyer-Moore, Multithreaded Merge Sort, Tarjan's Algorithm, Kosaraju's Algorithm,
  Cycle Detection in Directed Graph,
 Bipartite Graph detection, Cycle Detection in Undirected Graph (BFS & DFS),
