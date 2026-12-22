@@ -21,13 +21,24 @@ Already implemented in the repo
 - Binary Search in row/col-sorted matrix — Searching_algorithms/RowColMatrixSearch.{c,cpp}, Searching_algorithms/MatrixBinarySearch.{c,cpp}
 - Floyd's Cycle Detection — data_structures/linear/linked_lists/FloydCycleDetection.{c,cpp}, Algorithms/Traversal/FloydCycleDetection.{c,cpp}
 - Iterative/Recursive Binary Tree Traversal (dedicated files) — Algorithms/Traversal/RecursiveBinaryTreeTraversal.{c,cpp}, Algorithms/Traversal/IterativeBinaryTreeTraversal.{c,cpp}
-Not yet implemented (still open per the issue lists)
+- KMP — Algorithms/Strings/KMP.{c,cpp}
+- Rabin-Karp — Algorithms/Strings/RabinKarp.{c,cpp}
+- Boyer-Moore (bad character + good suffix) — Algorithms/Strings/BoyerMoore.{c,cpp}
+- Order-agnostic Binary Search — Searching_algorithms/OrderAgnosticBinarySearch.{c,cpp} (NxN matrix search was already covered by MatrixBinarySearch / RowColMatrixSearch)
+- Tarjan's Algorithm (SCC) — Algorithms/Traversal/Tarjan.{c,cpp}
+- Kosaraju's Algorithm (SCC) — Algorithms/Traversal/Kosaraju.{c,cpp}
+- Cycle Detection in Directed Graph — Algorithms/Traversal/DirectedCycleDetection.{c,cpp}
+- Cycle Detection in Undirected Graph (BFS & DFS) — Algorithms/Traversal/UndirectedCycleDetection.{c,cpp}
+- Bipartite Graph detection — Algorithms/Traversal/BipartiteCheck.{c,cpp}
+- Disjoint Set / Union-Find (standalone) — data_structures/non-linear/DisjointSet/DisjointSet.{c,cpp}
+- Fenwick Tree — data_structures/non-linear/Trees/FenwickTree.{c,cpp}
+- Segment Tree — data_structures/non-linear/Trees/SegmentTree.{c,cpp}
+- Patricia Tree — data_structures/non-linear/Trees/PatriciaTree.{c,cpp}
+- Merkle Tree — data_structures/non-linear/Trees/MerkleTree.{c,cpp}
+- Binary Space Partitioning Tree — data_structures/non-linear/Trees/BSPTree.{c,cpp}
+- Rope — data_structures/non-linear/Trees/Rope.{c,cpp}
+- Skip List — data_structures/linear/linked_lists/SkipList.{c,cpp}
+- Bloom Filter — data_structures/non-linear/Hashing/BloomFilter.{c,cpp}
+- Multithreaded Merge Sort — sorting_algorithms/non-linear/MultithreadedMergeSort.{c,cpp}
 
-KMP, Rabin-Karp,
-Binary Search for NxN matrix/order-agnostic, Fenwick Tree, Patricia Tree,
-Merkle Tree, Binary Space Partitioning Trees, Skip List, Rope, Bloom Filter, Segment Tree,
-,
-Boyer-Moore, Multithreaded Merge Sort, Tarjan's Algorithm, Kosaraju's Algorithm,
- Cycle Detection in Directed Graph,
-Bipartite Graph detection, Cycle Detection in Undirected Graph (BFS & DFS),
-Disjoint Set / Union-Find as a standalone data structure (currently only embedded inside Kruskal.{c,cpp}).
+Not yet implemented: nothing - the list is complete.
