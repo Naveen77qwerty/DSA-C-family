@@ -42,3 +42,15 @@ Already implemented in the repo
 - Multithreaded Merge Sort — sorting_algorithms/non-linear/MultithreadedMergeSort.{c,cpp}
 
 Not yet implemented: nothing - the list is complete.
+
+Alternative versions (second implementations of existing algorithms)
+
+- DP, top-down (memoised) + space-optimised: Algorithms/DP/{Fibonacci,CoinChange,Knapsack01,LongestCommonSubsequence,Levenshtein,LongestIncreasingSubsequence,MatrixChainMultiplication,SubsetSum}Variants.{c,cpp}
+  (also: fast-doubling Fibonacci, BFS coin change, O(n log n) patience-sort LIS)
+- Tree Sort (BST) — sorting_algorithms/non-linear/TreeSort.{c,cpp}
+- Bottom-up (iterative) Merge Sort — sorting_algorithms/non-linear/BottomUpMergeSort.{c,cpp}
+- Iterative Quick Sort (explicit stack) — sorting_algorithms/non-linear/IterativeQuickSort.{c,cpp}
+- Recursive Bubble/Insertion/Selection Sort — sorting_algorithms/linear/RecursiveSimpleSorts.{c,cpp}
+- Recursive Binary/Linear Search — Searching_algorithms/RecursiveSearch.{c,cpp}
+- Morris Traversal (O(1)-space inorder/preorder) — Algorithms/Traversal/MorrisTraversal.{c,cpp}
+- N-Queens with bitmasks — Algorithms/Backtracking/NQueensBitmask.{c,cpp}

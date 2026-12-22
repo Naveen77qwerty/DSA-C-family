@@ -12,7 +12,15 @@
 
 #define ALPHABET 256
 
-// last[c] = index of the last occurrence of c in the pattern, or -1
+/**
+ * Builds the bad-character table: last position of every byte value in the
+ * pattern.
+ * last[c] = index of the last occurrence of c in the pattern, or -1
+ *
+ * @param pattern pattern being searched for
+ * @param m pattern length
+ * @param last output table of ALPHABET entries, -1 for characters not in the pattern
+ */
 void buildBadChar(const char *pattern, int m, int last[]) {
   for (int i = 0; i < ALPHABET; i++)
     last[i] = -1;
@@ -20,9 +28,18 @@ void buildBadChar(const char *pattern, int m, int last[]) {
     last[(unsigned char)pattern[i]] = i;
 }
 
-// shift[j] = how far to slide when the mismatch happens just before the
-// matched suffix starting at j. border[j] = start of the widest border
-// of the suffix starting at j.
+/**
+ * Builds the good-suffix shift table with the border (failure) technique.
+ * Time O(m).
+ * shift[j] = how far to slide when the mismatch happens just before the
+ * matched suffix starting at j. border[j] = start of the widest border of the
+ * suffix starting at j.
+ *
+ * @param pattern pattern being searched for
+ * @param m pattern length
+ * @param shift output: shift[j] = slide distance after a mismatch before position j
+ * @param border scratch array of m + 1 entries (starting positions of widest borders)
+ */
 void buildGoodSuffix(const char *pattern, int m, int shift[], int border[]) {
   for (int i = 0; i <= m; i++)
     shift[i] = 0;
@@ -51,6 +68,14 @@ void buildGoodSuffix(const char *pattern, int m, int shift[], int border[]) {
   }
 }
 
+/**
+ * Finds every occurrence of pattern in text. Best case about O(n / m), worst
+ * case O(n * m).
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return number of matches found (each start index is also printed)
+ */
 int boyerMoore(const char *text, const char *pattern) {
   int n = strlen(text), m = strlen(pattern);
   if (m == 0 || m > n)

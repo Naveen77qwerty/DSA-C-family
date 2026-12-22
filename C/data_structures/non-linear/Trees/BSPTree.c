@@ -12,24 +12,43 @@
 
 #define EPS 1e-9
 
+/** A 2D line segment with a name for display. */
 struct Segment {
   double x1, y1, x2, y2;
   char name;
 };
 
+/** BSP tree node: a splitter segment plus the front and back subtrees. */
 struct BSPNode {
   struct Segment seg;  // the splitter
   struct BSPNode *front, *back;
 };
 
-// > 0: point is on the left of the directed segment (we call that "front")
-// < 0: on the right ("back"); 0: on the line
+/**
+ * Which side of the directed splitter line a point lies on (sign of the cross
+ * product).
+ * > 0: point is on the left of the directed segment (we call that "front") <
+ * 0: on the right ("back"); 0: on the line
+ *
+ * @param s the segment/splitter
+ * @param x point x
+ * @param y point y
+ * @return > 0 front (left), < 0 back (right), 0 on the line
+ */
 double side(struct Segment *s, double x, double y) {
   return (s->x2 - s->x1) * (y - s->y1) - (s->y2 - s->y1) * (x - s->x1);
 }
 
-// intersection of segment `s` with the infinite line through `splitter`
-// (only called when s straddles that line); fills in the cut point
+/**
+ * Point where a straddling segment crosses the splitter's line.
+ * intersection of segment `s` with the infinite line through `splitter` (only
+ * called when s straddles that line); fills in the cut point
+ *
+ * @param splitter segment defining the line
+ * @param s segment that straddles it
+ * @param ix receives x of the crossing
+ * @param iy receives y of the crossing
+ */
 void intersection(struct Segment *splitter, struct Segment *s, double *ix, double *iy) {
   double d1 = side(splitter, s->x1, s->y1);
   double d2 = side(splitter, s->x2, s->y2);
@@ -38,6 +57,14 @@ void intersection(struct Segment *splitter, struct Segment *s, double *ix, doubl
   *iy = s->y1 + t * (s->y2 - s->y1);
 }
 
+/**
+ * Recursively builds the tree: first segment is the splitter, the others go
+ * front or back (straddlers are cut in two).
+ *
+ * @param segs segments to partition
+ * @param n number of segments
+ * @return root of the BSP tree, or NULL when there are no segments
+ */
 struct BSPNode *build(struct Segment segs[], int n) {
   if (n == 0)
     return NULL;
@@ -82,7 +109,15 @@ struct BSPNode *build(struct Segment segs[], int n) {
   return node;
 }
 
-// painter's order: far side first, then this wall, then the near side
+/**
+ * Visits segments farthest-first as seen from the viewpoint (painter's
+ * algorithm). O(n).
+ * painter's order: far side first, then this wall, then the near side
+ *
+ * @param node current tree node
+ * @param vx viewer x
+ * @param vy viewer y
+ */
 void backToFront(struct BSPNode *node, double vx, double vy) {
   if (!node)
     return;

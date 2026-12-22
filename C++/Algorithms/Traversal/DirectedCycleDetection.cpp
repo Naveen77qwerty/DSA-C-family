@@ -12,10 +12,19 @@ using namespace std;
 
 enum Color { WHITE, GRAY, BLACK };
 
+/** Directed graph that can report whether it contains a cycle. */
 class Graph {
     int V;
     vector<vector<int>> adj;
 
+    /**
+     * DFS from u using white/gray/black colouring; a gray neighbour means a
+     * cycle.
+     *
+     * @param u vertex to explore
+     * @param color current colour of every vertex
+     * @return true if a cycle is reachable from u
+     */
     bool hasCycleFrom(int u, vector<Color> &color) {
         color[u] = GRAY;
         for (int v : adj[u]) {
@@ -31,8 +40,20 @@ class Graph {
 public:
     Graph(int V) : V(V), adj(V) {}
 
+    /**
+     * Adds a directed edge from u to v.
+     *
+     * @param u source vertex
+     * @param v destination vertex
+     */
     void addEdge(int u, int v) { adj[u].push_back(v); }
 
+    /**
+     * Checks every vertex so that disconnected graphs are covered. Time O(V +
+     * E).
+     *
+     * @return true if the graph contains a directed cycle
+     */
     bool hasCycle() {
         vector<Color> color(V, WHITE);
         for (int i = 0; i < V; i++)

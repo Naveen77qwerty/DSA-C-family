@@ -10,10 +10,18 @@
 #include <vector>
 using namespace std;
 
+/** Directed graph with Kosaraju's strongly-connected-components search. */
 class Graph {
     int V;
     vector<vector<int>> adj, radj;  // radj = reversed graph
 
+    /**
+     * First pass: DFS that records vertices in order of finishing time.
+     *
+     * @param u vertex to explore
+     * @param visited visited flags
+     * @param order receives vertices by finish time
+     */
     void fillOrder(int u, vector<bool> &visited, vector<int> &order) {
         visited[u] = true;
         for (int v : adj[u])
@@ -22,6 +30,13 @@ class Graph {
         order.push_back(u);  // finished: everything reachable is done
     }
 
+    /**
+     * Second pass: DFS over the reversed graph, printing the vertices of one
+     * SCC.
+     *
+     * @param u vertex to explore
+     * @param visited visited flags
+     */
     void collect(int u, vector<bool> &visited) {
         visited[u] = true;
         cout << " " << u;
@@ -33,11 +48,21 @@ class Graph {
 public:
     Graph(int V) : V(V), adj(V), radj(V) {}
 
+    /**
+     * Adds a directed edge from u to v.
+     *
+     * @param u source vertex
+     * @param v destination vertex
+     */
     void addEdge(int u, int v) {
         adj[u].push_back(v);
         radj[v].push_back(u);
     }
 
+    /**
+     * Runs both Kosaraju passes and prints every strongly connected
+     * component. Time O(V + E).
+     */
     void findSCCs() {
         vector<bool> visited(V, false);
         vector<int> order;

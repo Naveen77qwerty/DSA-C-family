@@ -14,11 +14,23 @@ using namespace std;
 
 const int MAX_DEPTH = 3;  // up to 2^3 = 8 concurrent leaf sorts
 
+/**
+ * Merges the sorted ranges arr[left..mid] and arr[mid+1..right] (stable).
+ *
+ * @param arr array holding both ranges
+ * @param left start of the first range
+ * @param mid end of the first range
+ * @param right end of the second range
+ */
 void merge(vector<int> &arr, int left, int mid, int right) {
     // inplace_merge keeps the sort stable and does the temp-buffer work
     inplace_merge(arr.begin() + left, arr.begin() + mid + 1, arr.begin() + right + 1);
 }
 
+/**
+ * Sorts a range, sorting the left half on a new thread while depth <
+ * MAX_DEPTH, then merges.
+ */
 void mergeSort(vector<int> &arr, int left, int right, int depth) {
     if (left >= right)
         return;

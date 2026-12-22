@@ -16,6 +16,13 @@
 
 typedef uint64_t Hash;
 
+/**
+ * 64-bit FNV-1a hash of a byte buffer (not cryptographically secure).
+ *
+ * @param data bytes to hash
+ * @param len number of bytes
+ * @return hash value
+ */
 Hash fnv1a(const void *data, size_t len) {
   const unsigned char *p = data;
   Hash h = 14695981039346656037ULL;
@@ -26,17 +33,33 @@ Hash fnv1a(const void *data, size_t len) {
   return h;
 }
 
+/**
+ * Hash of two child hashes (an internal node).
+ *
+ * @param left left child hash
+ * @param right right child hash
+ * @return parent hash
+ */
 Hash hashPair(Hash left, Hash right) {
   Hash both[2] = {left, right};
   return fnv1a(both, sizeof(both));
 }
 
+/** Merkle hash tree; level 0 holds leaf hashes and the last level holds the root. */
 struct MerkleTree {
   Hash level[MAX_LEVELS][MAX_LEAVES];  // level[0] = leaves, last = root
   int size[MAX_LEVELS];
   int levels;
 };
 
+/**
+ * Builds every level of the tree bottom-up; an odd node is paired with
+ * itself.
+ *
+ * @param t tree to fill
+ * @param blocks data blocks
+ * @param n number of blocks
+ */
 void build(struct MerkleTree *t, const char *blocks[], int n) {
   t->size[0] = n;
   for (int i = 0; i < n; i++)
@@ -55,9 +78,24 @@ void build(struct MerkleTree *t, const char *blocks[], int n) {
   }
 }
 
+/**
+ * The root hash, which commits to every block.
+ *
+ * @param t the tree
+ * @return root hash
+ */
 Hash root(struct MerkleTree *t) { return t->level[t->levels - 1][0]; }
 
-// collects the sibling hash at each level; returns how many were collected
+/**
+ * Collects the sibling hash at each level on the path from a leaf to the
+ * root. O(log n).
+ * collects the sibling hash at each level; returns how many were collected
+ *
+ * @param t the tree
+ * @param index 0-based leaf index
+ * @param proof output sibling hashes
+ * @return number of hashes written to proof
+ */
 int getProof(struct MerkleTree *t, int index, Hash proof[]) {
   int count = 0;
   for (int l = 0; l < t->levels - 1; l++) {
@@ -70,7 +108,18 @@ int getProof(struct MerkleTree *t, int index, Hash proof[]) {
   return count;
 }
 
-// recompute the root from one block + its proof, compare with the known root
+/**
+ * Recomputes the root from one block and its proof and compares it with the
+ * expected root.
+ * recompute the root from one block + its proof, compare with the known root
+ *
+ * @param block block contents being proven
+ * @param index 0-based leaf index of that block
+ * @param proof sibling hashes from getProof
+ * @param proofLen number of hashes in proof
+ * @param expectedRoot trusted root hash
+ * @return true if the block belongs to the tree with that root
+ */
 int verify(const char *block, int index, Hash proof[], int proofLen, Hash expectedRoot) {
   Hash h = fnv1a(block, strlen(block));
   for (int i = 0; i < proofLen; i++) {

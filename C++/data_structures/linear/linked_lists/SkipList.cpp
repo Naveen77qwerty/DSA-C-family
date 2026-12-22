@@ -13,17 +13,24 @@ using namespace std;
 
 const int MAX_LEVEL = 6;
 
+/** Skip list node: a key plus one forward pointer per level it appears on. */
 struct Node {
     int key;
     vector<Node *> next;  // next[i] = following node on level i
     Node(int key, int levels) : key(key), next(levels, nullptr) {}
 };
 
+/** Skip list of ints: sorted, no duplicates, expected O(log n) operations. */
 class SkipList {
     Node *head;  // sentinel, holds no real key
     int level;   // highest level currently in use (0-based)
 
-    // flip a coin until tails: P(level >= k) = 0.5^k
+    /**
+     * Picks a random tower height: each extra level has probability 1/2.
+     * flip a coin until tails: P(level >= k) = 0.5^k
+     *
+     * @return level in [0, MAX_LEVEL - 1]
+     */
     int randomLevel() {
         int lvl = 0;
         while (rand() % 2 == 0 && lvl < MAX_LEVEL - 1)
@@ -43,6 +50,12 @@ public:
         }
     }
 
+    /**
+     * Looks for key. Expected O(log n).
+     *
+     * @param key key to find
+     * @return true if the key is present
+     */
     bool search(int key) const {
         Node *cur = head;
         for (int i = level; i >= 0; i--)
@@ -52,6 +65,11 @@ public:
         return cur && cur->key == key;
     }
 
+    /**
+     * Inserts key (ignored if it already exists). Expected O(log n).
+     *
+     * @param key key to insert
+     */
     void insert(int key) {
         // update[i] = last node before the insertion point on level i
         vector<Node *> update(MAX_LEVEL, head);
@@ -77,6 +95,12 @@ public:
         }
     }
 
+    /**
+     * Removes key. Expected O(log n).
+     *
+     * @param key key to remove
+     * @return true if the key was found and removed
+     */
     bool remove(int key) {
         vector<Node *> update(MAX_LEVEL, head);
         Node *cur = head;
@@ -103,6 +127,9 @@ public:
         return true;
     }
 
+    /**
+     * Prints every level, top lane first.
+     */
     void display() const {
         for (int i = level; i >= 0; i--) {
             cout << "Level " << i << ":";

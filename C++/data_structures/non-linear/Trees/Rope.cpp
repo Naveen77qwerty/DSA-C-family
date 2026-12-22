@@ -11,13 +11,25 @@
 #include <string>
 using namespace std;
 
+/** Rope node: a leaf holds text; an internal node stores the length of its left subtree as its weight. */
 struct Rope {
     Rope *left = nullptr, *right = nullptr;
     string text;     // used only on leaves
     int weight = 0;  // leaf: its length; internal: length of the left subtree
+    /**
+     * Tells whether this node is a leaf (holds text rather than children).
+     *
+     * @return true for a leaf
+     */
     bool isLeaf() const { return !left && !right; }
 };
 
+/**
+ * Creates a leaf node holding a copy of the text.
+ *
+ * @param s text to copy
+ * @return the new leaf
+ */
 Rope *leaf(const string &s) {
     Rope *r = new Rope;
     r->text = s;
@@ -25,12 +37,25 @@ Rope *leaf(const string &s) {
     return r;
 }
 
+/**
+ * Total length of the rope.
+ *
+ * @param r the rope
+ * @return number of characters
+ */
 int length(const Rope *r) {
     if (!r)
         return 0;
     return r->isLeaf() ? r->weight : r->weight + length(r->right);
 }
 
+/**
+ * Joins two ropes under a new root in O(1) (plus the length of a).
+ *
+ * @param a left rope
+ * @param b right rope
+ * @return the combined rope
+ */
 Rope *concat(Rope *a, Rope *b) {
     if (!a)
         return b;
@@ -43,6 +68,13 @@ Rope *concat(Rope *a, Rope *b) {
     return r;
 }
 
+/**
+ * Character at index i, found by walking down using the weights. O(depth).
+ *
+ * @param r the rope
+ * @param i 0-based index
+ * @return the character
+ */
 char charAt(const Rope *r, int i) {
     while (!r->isLeaf()) {
         if (i < r->weight) {
@@ -55,7 +87,15 @@ char charAt(const Rope *r, int i) {
     return r->text[i];
 }
 
-// split into [0, i) and [i, end); either side may be nullptr
+/**
+ * Splits the rope into [0, i) and [i, end). Either result may be empty.
+ * split into [0, i) and [i, end); either side may be nullptr
+ *
+ * @param r the rope (consumed)
+ * @param i split position
+ * @param outLeft receives the left part
+ * @param outRight receives the right part
+ */
 void split(Rope *r, int i, Rope *&outLeft, Rope *&outRight) {
     if (!r) {
         outLeft = outRight = nullptr;
@@ -86,6 +126,11 @@ void split(Rope *r, int i, Rope *&outLeft, Rope *&outRight) {
     }
 }
 
+/**
+ * Frees the rope.
+ *
+ * @param r the rope
+ */
 void freeRope(Rope *r) {
     if (!r)
         return;
@@ -94,13 +139,29 @@ void freeRope(Rope *r) {
     delete r;
 }
 
+/**
+ * Inserts text at position i by split + concat.
+ *
+ * @param r the rope
+ * @param i position to insert at
+ * @param s text to insert
+ * @return the new rope
+ */
 Rope *insert(Rope *r, int i, const string &s) {
     Rope *a, *b;
     split(r, i, a, b);
     return concat(concat(a, leaf(s)), b);
 }
 
-// removes [i, i+len)
+/**
+ * Removes len characters starting at i by split + concat.
+ * removes [i, i+len)
+ *
+ * @param r the rope
+ * @param i first position to remove
+ * @param len number of characters to remove
+ * @return the new rope
+ */
 Rope *erase(Rope *r, int i, int len) {
     Rope *a, *b, *mid, *c;
     split(r, i, a, b);
@@ -109,6 +170,11 @@ Rope *erase(Rope *r, int i, int len) {
     return concat(a, c);
 }
 
+/**
+ * Prints the rope's text left to right.
+ *
+ * @param r the rope
+ */
 void print(const Rope *r) {
     if (!r)
         return;

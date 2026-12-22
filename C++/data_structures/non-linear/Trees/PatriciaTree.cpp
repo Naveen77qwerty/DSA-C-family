@@ -10,6 +10,7 @@
 #include <string>
 using namespace std;
 
+/** Radix-tree node: an edge label, an end-of-word flag and children by first letter. */
 struct Node {
     string label;  // substring on the edge leading into this node
     bool isWord;
@@ -17,9 +18,16 @@ struct Node {
     Node(string label, bool isWord) : label(label), isWord(isWord) {}
 };
 
+/** Patricia (compressed trie) tree of lowercase words. */
 class PatriciaTree {
     Node *root = new Node("", false);
 
+    /**
+     * Prints the tree indented by depth; '*' marks the end of a word.
+     *
+     * @param node node whose children are printed
+     * @param depth indentation level
+     */
     void display(Node *node, int depth) const {
         for (auto &[c, ch] : node->child) {
             cout << string(depth * 2, ' ') << ch->label << (ch->isWord ? " *" : "") << "\n";
@@ -27,6 +35,11 @@ class PatriciaTree {
         }
     }
 
+    /**
+     * Frees a subtree.
+     *
+     * @param node root of the subtree
+     */
     void destroy(Node *node) {
         for (auto &[c, ch] : node->child)
             destroy(ch);
@@ -36,6 +49,12 @@ class PatriciaTree {
 public:
     ~PatriciaTree() { destroy(root); }
 
+    /**
+     * Inserts a lowercase word, splitting an edge where the word diverges.
+     * O(length of word).
+     *
+     * @param word lowercase word to add
+     */
     void insert(string word) {
         Node *node = root;
 
@@ -81,6 +100,13 @@ public:
         }
     }
 
+    /**
+     * Looks up a whole word (prefixes of stored words do not count). O(length
+     * of word).
+     *
+     * @param word lowercase word to look for
+     * @return true if the word was inserted
+     */
     bool search(const string &word) const {
         Node *node = root;
         size_t pos = 0;
@@ -100,6 +126,9 @@ public:
         return node->isWord;
     }
 
+    /**
+     * Prints the tree indented by depth; '*' marks the end of a word.
+     */
     void display() const { display(root, 0); }
 };
 

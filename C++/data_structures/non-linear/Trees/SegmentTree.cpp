@@ -9,10 +9,20 @@
 #include <vector>
 using namespace std;
 
+/** Segment tree for range sums with point updates. */
 class SegmentTree {
     int n;
     vector<int> tree;  // 4n slots always suffices
 
+    /**
+     * Fills node (covering arr[lo..hi]) with the sum of its range,
+     * recursively. O(n).
+     *
+     * @param arr source array
+     * @param node index of the node being built
+     * @param lo first index covered
+     * @param hi last index covered
+     */
     void build(const vector<int> &arr, int node, int lo, int hi) {
         if (lo == hi) {
             tree[node] = arr[lo];
@@ -24,6 +34,16 @@ class SegmentTree {
         tree[node] = tree[2 * node + 1] + tree[2 * node + 2];
     }
 
+    /**
+     * Sum over arr[l..r]. O(log n).
+     *
+     * @param node index of the node being visited
+     * @param lo first index node covers
+     * @param hi last index node covers
+     * @param l first index of the query
+     * @param r last index of the query
+     * @return the range sum
+     */
     int query(int node, int lo, int hi, int l, int r) const {
         if (r < lo || hi < l)
             return 0;  // no overlap
@@ -34,6 +54,16 @@ class SegmentTree {
                query(2 * node + 2, mid + 1, hi, l, r);
     }
 
+    /**
+     * Sets arr[idx] = value and refreshes the sums on the path to the root.
+     * O(log n).
+     *
+     * @param node index of the node being visited
+     * @param lo first index node covers
+     * @param hi last index node covers
+     * @param idx index to change
+     * @param value new value
+     */
     void update(int node, int lo, int hi, int idx, int value) {
         if (lo == hi) {
             tree[node] = value;
@@ -52,10 +82,24 @@ public:
         build(arr, 0, 0, n - 1);
     }
 
-    // sum over arr[l..r]
+    /**
+     * Sum over arr[l..r]. O(log n).
+     * sum over arr[l..r]
+     *
+     * @param l first index of the query
+     * @param r last index of the query
+     * @return the range sum
+     */
     int query(int l, int r) const { return query(0, 0, n - 1, l, r); }
 
-    // set arr[idx] = value
+    /**
+     * Sets arr[idx] = value and refreshes the sums on the path to the root.
+     * O(log n).
+     * set arr[idx] = value
+     *
+     * @param idx index to change
+     * @param value new value
+     */
     void update(int idx, int value) { update(0, 0, n - 1, idx, value); }
 };
 

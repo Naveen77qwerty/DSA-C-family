@@ -7,6 +7,14 @@
 #include <vector>
 using namespace std;
 
+/**
+ * Binary search that first detects whether the array is ascending or
+ * descending. O(log n).
+ *
+ * @param arr sorted array (either direction)
+ * @param target value to find
+ * @return index of target, or -1 if absent
+ */
 int orderAgnosticSearch(const vector<int> &arr, int target) {
     int low = 0;
     int high = (int)arr.size() - 1;

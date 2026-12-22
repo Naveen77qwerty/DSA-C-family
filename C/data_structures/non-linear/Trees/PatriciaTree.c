@@ -9,12 +9,22 @@
 #include <stdlib.h>
 #include <string.h>
 
+/** Radix-tree node: an edge label, an end-of-word flag and children by first letter. */
 struct Node {
   char *label;  // substring on the edge leading into this node
   int isWord;
   struct Node *child[26];  // indexed by the first letter of the child's label
 };
 
+/**
+ * Allocates a node whose incoming edge is labelled with the first len
+ * characters of label.
+ *
+ * @param label text to copy the edge label from
+ * @param len number of characters to copy
+ * @param isWord 1 if a stored word ends here
+ * @return the new node
+ */
 struct Node *createNode(const char *label, int len, int isWord) {
   struct Node *n = calloc(1, sizeof(struct Node));
   n->label = malloc(len + 1);
@@ -24,6 +34,13 @@ struct Node *createNode(const char *label, int len, int isWord) {
   return n;
 }
 
+/**
+ * Inserts a lowercase word, splitting an edge where the word diverges.
+ * O(length of word).
+ *
+ * @param root root of the tree
+ * @param word lowercase word to add
+ */
 void insert(struct Node *root, const char *word) {
   struct Node *node = root;
 
@@ -70,6 +87,14 @@ void insert(struct Node *root, const char *word) {
   }
 }
 
+/**
+ * Looks up a whole word (prefixes of stored words do not count). O(length of
+ * word).
+ *
+ * @param root root of the tree
+ * @param word lowercase word to look for
+ * @return true if the word was inserted
+ */
 int search(struct Node *root, const char *word) {
   struct Node *node = root;
 
@@ -88,6 +113,12 @@ int search(struct Node *root, const char *word) {
   return node->isWord;
 }
 
+/**
+ * Prints the tree indented by depth; '*' marks the end of a word.
+ *
+ * @param node node whose children are printed
+ * @param depth indentation level
+ */
 void display(struct Node *node, int depth) {
   for (int c = 0; c < 26; c++) {
     struct Node *ch = node->child[c];

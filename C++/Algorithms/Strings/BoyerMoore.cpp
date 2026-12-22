@@ -15,7 +15,13 @@ using namespace std;
 
 const int ALPHABET = 256;
 
-// last[c] = index of the last occurrence of c in the pattern, or -1
+/**
+ * Builds the bad-character table: last position of every byte value in the
+ * pattern.
+ * last[c] = index of the last occurrence of c in the pattern, or -1
+ *
+ * @param pattern pattern being searched for
+ */
 vector<int> buildBadChar(const string &pattern) {
     vector<int> last(ALPHABET, -1);
     for (int i = 0; i < (int)pattern.size(); i++)
@@ -23,9 +29,16 @@ vector<int> buildBadChar(const string &pattern) {
     return last;
 }
 
-// shift[j] = how far to slide when the mismatch happens just before the
-// matched suffix starting at j. border[j] = start of the widest border
-// of the suffix starting at j.
+/**
+ * Builds the good-suffix shift table with the border (failure) technique.
+ * Time O(m).
+ * shift[j] = how far to slide when the mismatch happens just before the
+ * matched suffix starting at j. border[j] = start of the widest border of the
+ * suffix starting at j.
+ *
+ * @param pattern pattern being searched for
+ * @return the shift table (shift[j] = slide distance after a mismatch just before position j)
+ */
 vector<int> buildGoodSuffix(const string &pattern) {
     int m = pattern.size();
     vector<int> shift(m + 1, 0), border(m + 1, 0);
@@ -55,6 +68,14 @@ vector<int> buildGoodSuffix(const string &pattern) {
     return shift;
 }
 
+/**
+ * Finds every occurrence of pattern in text. Best case about O(n / m), worst
+ * case O(n * m).
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return start index of every match, in increasing order
+ */
 vector<int> boyerMoore(const string &text, const string &pattern) {
     vector<int> matches;
     int n = text.size(), m = pattern.size();

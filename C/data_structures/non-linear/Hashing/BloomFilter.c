@@ -14,11 +14,18 @@
 #define BITS 256
 #define NUM_HASHES 3
 
+/** Fixed-size Bloom filter for strings (no false negatives, some false positives). */
 struct BloomFilter {
   unsigned char bits[BITS / 8];
 };
 
-// djb2
+/**
+ * First base hash (djb2).
+ * djb2
+ *
+ * @param s string to hash
+ * @return hash value
+ */
 unsigned long hash1(const char *s) {
   unsigned long h = 5381;
   while (*s)
@@ -26,7 +33,14 @@ unsigned long hash1(const char *s) {
   return h;
 }
 
-// FNV-1a
+/**
+ * Second base hash (FNV-1a), forced odd so it never stalls the double
+ * hashing.
+ * FNV-1a
+ *
+ * @param s string to hash
+ * @return hash value
+ */
 unsigned long hash2(const char *s) {
   unsigned long h = 2166136261UL;
   while (*s) {
@@ -36,20 +50,47 @@ unsigned long hash2(const char *s) {
   return h | 1;  // odd, so it never degenerates to the same slot each round
 }
 
+/**
+ * Sets bit i in the bit array.
+ *
+ * @param bf the filter
+ * @param i bit position
+ */
 void setBit(struct BloomFilter *bf, unsigned long i) {
   bf->bits[i / 8] |= 1 << (i % 8);
 }
 
+/**
+ * Reads bit i of the bit array.
+ *
+ * @param bf the filter
+ * @param i bit position
+ * @return 1 if set, 0 otherwise
+ */
 int getBit(struct BloomFilter *bf, unsigned long i) {
   return (bf->bits[i / 8] >> (i % 8)) & 1;
 }
 
+/**
+ * Adds an item by setting its NUM_HASHES bits.
+ *
+ * @param bf the filter
+ * @param item string to add
+ */
 void add(struct BloomFilter *bf, const char *item) {
   unsigned long h1 = hash1(item), h2 = hash2(item);
   for (int i = 0; i < NUM_HASHES; i++)
     setBit(bf, (h1 + i * h2) % BITS);
 }
 
+/**
+ * Membership test: false means definitely absent, true means probably
+ * present.
+ *
+ * @param bf the filter
+ * @param item string to test
+ * @return false if any of the item's bits is clear
+ */
 int mightContain(struct BloomFilter *bf, const char *item) {
   unsigned long h1 = hash1(item), h2 = hash2(item);
   for (int i = 0; i < NUM_HASHES; i++)

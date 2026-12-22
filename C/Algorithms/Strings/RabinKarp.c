@@ -11,6 +11,14 @@
 #define BASE 256   // size of the alphabet
 #define PRIME 101  // modulus, small prime keeps the demo easy to follow
 
+/**
+ * Finds every occurrence of pattern in text using a rolling hash. Average O(n
+ * + m), worst case O(n * m).
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return number of matches found (each start index is also printed)
+ */
 int rabinKarp(const char *text, const char *pattern) {
   int n = strlen(text), m = strlen(pattern);
   if (m == 0 || m > n)

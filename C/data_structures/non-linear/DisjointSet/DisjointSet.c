@@ -9,12 +9,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/** Union-Find over the elements 0..n-1 with path compression and union by rank. */
 struct DisjointSet {
   int *parent;
   int *rank;
   int count;  // number of separate sets currently
 };
 
+/**
+ * Creates n singleton sets {0}, {1}, ..., {n-1}.
+ *
+ * @param n number of elements
+ * @return the new structure
+ */
 struct DisjointSet *createSet(int n) {
   struct DisjointSet *ds = malloc(sizeof(struct DisjointSet));
   ds->parent = malloc(n * sizeof(int));
@@ -25,13 +32,29 @@ struct DisjointSet *createSet(int n) {
   return ds;
 }
 
+/**
+ * Returns the representative of x's set, compressing the path on the way.
+ * Amortised O(alpha(n)).
+ *
+ * @param ds the structure
+ * @param x element to look up
+ * @return root of x's tree
+ */
 int find(struct DisjointSet *ds, int x) {
   if (ds->parent[x] != x)
     ds->parent[x] = find(ds, ds->parent[x]);  // path compression
   return ds->parent[x];
 }
 
-// returns 1 if a merge happened, 0 if they were already together
+/**
+ * Merges the sets containing x and y (union by rank).
+ * returns 1 if a merge happened, 0 if they were already together
+ *
+ * @param ds the structure
+ * @param x element in the first set
+ * @param y element in the second set
+ * @return true if two different sets were merged
+ */
 int unionSets(struct DisjointSet *ds, int x, int y) {
   int rx = find(ds, x), ry = find(ds, y);
   if (rx == ry)
@@ -49,10 +72,23 @@ int unionSets(struct DisjointSet *ds, int x, int y) {
   return 1;
 }
 
+/**
+ * Tells whether x and y are in the same set.
+ *
+ * @param ds the structure
+ * @param x first element
+ * @param y second element
+ * @return true if they share a representative
+ */
 int connected(struct DisjointSet *ds, int x, int y) {
   return find(ds, x) == find(ds, y);
 }
 
+/**
+ * Releases all memory used by the structure.
+ *
+ * @param ds the structure to free
+ */
 void freeSet(struct DisjointSet *ds) {
   free(ds->parent);
   free(ds->rank);

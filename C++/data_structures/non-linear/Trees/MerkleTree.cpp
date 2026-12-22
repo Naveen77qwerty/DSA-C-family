@@ -16,6 +16,13 @@ using namespace std;
 
 typedef uint64_t Hash;
 
+/**
+ * 64-bit FNV-1a hash of a byte buffer (not cryptographically secure).
+ *
+ * @param data bytes to hash
+ * @param len number of bytes
+ * @return hash value
+ */
 Hash fnv1a(const void *data, size_t len) {
     const unsigned char *p = static_cast<const unsigned char *>(data);
     Hash h = 14695981039346656037ULL;
@@ -26,19 +33,39 @@ Hash fnv1a(const void *data, size_t len) {
     return h;
 }
 
+/**
+ * Hashes one data block (a leaf).
+ *
+ * @param s block contents
+ * @return leaf hash
+ */
 Hash hashBlock(const string &s) { return fnv1a(s.data(), s.size()); }
 
+/**
+ * Hash of two child hashes (an internal node).
+ *
+ * @param left left child hash
+ * @param right right child hash
+ * @return parent hash
+ */
 Hash hashPair(Hash left, Hash right) {
     Hash both[2] = {left, right};
     return fnv1a(both, sizeof(both));
 }
 
+/**
+ * Formats a hash as 16 hex digits.
+ *
+ * @param h hash to format
+ * @return hex string
+ */
 string hex(Hash h) {
     char buf[17];
     snprintf(buf, sizeof(buf), "%016llx", (unsigned long long)h);
     return buf;
 }
 
+/** Merkle hash tree; level 0 holds leaf hashes and the last level holds the root. */
 class MerkleTree {
     vector<vector<Hash>> levels;  // levels[0] = leaves, back() = {root}
 
@@ -61,9 +88,21 @@ public:
         }
     }
 
+    /**
+     * The root hash, which commits to every block.
+     *
+     * @return root hash
+     */
     Hash root() const { return levels.back()[0]; }
 
-    // the sibling hash at each level on the way up from leaf `index`
+    /**
+     * Collects the sibling hash at each level on the path from a leaf to the
+     * root. O(log n).
+     * the sibling hash at each level on the way up from leaf `index`
+     *
+     * @param index 0-based leaf index
+     * @return the sibling hashes from leaf level up to just below the root
+     */
     vector<Hash> getProof(size_t index) const {
         vector<Hash> proof;
         for (size_t l = 0; l + 1 < levels.size(); l++) {
@@ -76,7 +115,18 @@ public:
         return proof;
     }
 
-    // recompute the root from one block + its proof, compare with the known root
+    /**
+     * Recomputes the root from one block and its proof and compares it with
+     * the expected root.
+     * recompute the root from one block + its proof, compare with the known
+     * root
+     *
+     * @param block block contents being proven
+     * @param index 0-based leaf index of that block
+     * @param proof sibling hashes from getProof
+     * @param expectedRoot trusted root hash
+     * @return true if the block belongs to the tree with that root
+     */
     static bool verify(const string &block, size_t index, const vector<Hash> &proof, Hash expectedRoot) {
         Hash h = hashBlock(block);
         for (Hash sibling : proof) {

@@ -10,6 +10,7 @@
 #include <vector>
 using namespace std;
 
+/** Union-Find over the elements 0..n-1 with path compression and union by rank. */
 class DisjointSet {
     vector<int> parent, rank_;
     int sets;  // number of separate sets currently
@@ -20,13 +21,27 @@ public:
             parent[i] = i;  // everyone starts as their own set
     }
 
+    /**
+     * Returns the representative of x's set, compressing the path on the way.
+     * Amortised O(alpha(n)).
+     *
+     * @param x element to look up
+     * @return root of x's tree
+     */
     int find(int x) {
         if (parent[x] != x)
             parent[x] = find(parent[x]);  // path compression
         return parent[x];
     }
 
-    // returns true if a merge happened, false if they were already together
+    /**
+     * Merges the sets containing x and y (union by rank).
+     * returns true if a merge happened, false if they were already together
+     *
+     * @param x element in the first set
+     * @param y element in the second set
+     * @return true if two different sets were merged
+     */
     bool unite(int x, int y) {
         int rx = find(x), ry = find(y);
         if (rx == ry)
@@ -44,8 +59,20 @@ public:
         return true;
     }
 
+    /**
+     * Tells whether x and y are in the same set.
+     *
+     * @param x first element
+     * @param y second element
+     * @return true if they share a representative
+     */
     bool connected(int x, int y) { return find(x) == find(y); }
 
+    /**
+     * Number of separate sets currently.
+     *
+     * @return set count
+     */
     int count() const { return sets; }
 };
 

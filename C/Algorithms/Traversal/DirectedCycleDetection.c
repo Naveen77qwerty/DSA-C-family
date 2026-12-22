@@ -15,8 +15,21 @@ int adj[MAX_V][MAX_V];
 int color[MAX_V];
 int V;
 
+/**
+ * Adds a directed edge from u to v.
+ *
+ * @param u source vertex
+ * @param v destination vertex
+ */
 void addEdge(int u, int v) { adj[u][v] = 1; }
 
+/**
+ * DFS from u using white/gray/black colouring; a gray neighbour means a
+ * cycle.
+ *
+ * @param u vertex to explore
+ * @return true if a cycle is reachable from u
+ */
 int hasCycleFrom(int u) {
   color[u] = GRAY;
   for (int v = 0; v < V; v++) {
@@ -31,6 +44,11 @@ int hasCycleFrom(int u) {
   return 0;
 }
 
+/**
+ * Checks every vertex so that disconnected graphs are covered. Time O(V + E).
+ *
+ * @return true if the graph contains a directed cycle
+ */
 int hasCycle() {
   for (int i = 0; i < V; i++)
     color[i] = WHITE;

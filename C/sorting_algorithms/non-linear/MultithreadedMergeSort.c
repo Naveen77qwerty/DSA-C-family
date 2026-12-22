@@ -12,12 +12,21 @@
 
 #define MAX_DEPTH 3  // up to 2^3 = 8 concurrent leaf sorts
 
+/** Work item for one merge-sort thread: the range to sort and the recursion depth. */
 struct Task {
   int *arr;
   int left, right;
   int depth;
 };
 
+/**
+ * Merges the sorted ranges arr[left..mid] and arr[mid+1..right] (stable).
+ *
+ * @param arr array holding both ranges
+ * @param left start of the first range
+ * @param mid end of the first range
+ * @param right end of the second range
+ */
 void merge(int arr[], int left, int mid, int right) {
   int n1 = mid - left + 1, n2 = right - mid;
   int *L = malloc(n1 * sizeof(int));
@@ -39,6 +48,13 @@ void merge(int arr[], int left, int mid, int right) {
   free(R);
 }
 
+/**
+ * Sorts a range, sorting the left half on a new thread while depth <
+ * MAX_DEPTH, then merges.
+ *
+ * @param args pointer to a Task describing the range and current depth
+ * @return NULL (required by the pthread signature)
+ */
 void *mergeSort(void *args) {
   struct Task *t = args;
   if (t->left >= t->right)

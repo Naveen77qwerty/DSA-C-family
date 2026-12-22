@@ -15,8 +15,19 @@ int V;
 int visited[MAX_V];
 int order[MAX_V], orderCount = 0;  // vertices by finish time
 
+/**
+ * Adds a directed edge from u to v.
+ *
+ * @param u source vertex
+ * @param v destination vertex
+ */
 void addEdge(int u, int v) { adj[u][v] = 1; }
 
+/**
+ * First pass: DFS that records vertices in order of finishing time.
+ *
+ * @param u vertex to explore
+ */
 void fillOrder(int u) {
   visited[u] = 1;
   for (int v = 0; v < V; v++)
@@ -25,7 +36,12 @@ void fillOrder(int u) {
   order[orderCount++] = u;  // finished: everything reachable is done
 }
 
-// same walk, but along reversed edges (adj[v][u] instead of adj[u][v])
+/**
+ * Second pass: DFS over the reversed graph, printing the vertices of one SCC.
+ * same walk, but along reversed edges (adj[v][u] instead of adj[u][v])
+ *
+ * @param u vertex to explore
+ */
 void collect(int u) {
   visited[u] = 1;
   printf(" %d", u);

@@ -5,6 +5,15 @@
 // the array is descending. O(log n) time, O(1) space.
 #include <stdio.h>
 
+/**
+ * Binary search that first detects whether the array is ascending or
+ * descending. O(log n).
+ *
+ * @param arr sorted array (either direction)
+ * @param size number of elements
+ * @param target value to find
+ * @return index of target, or -1 if absent
+ */
 int orderAgnosticSearch(int arr[], int size, int target) {
   int low = 0;
   int high = size - 1;

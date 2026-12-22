@@ -9,6 +9,7 @@
 #include <vector>
 using namespace std;
 
+/** Fenwick (binary indexed) tree for prefix sums with point updates. */
 class Fenwick {
     int n;
     vector<int> tree;
@@ -16,13 +17,25 @@ class Fenwick {
 public:
     Fenwick(int n) : n(n), tree(n + 1, 0) {}
 
-    // add delta to element i
+    /**
+     * Adds delta to element i. O(log n).
+     * add delta to element i
+     *
+     * @param i 0-based element index
+     * @param delta amount to add
+     */
     void update(int i, int delta) {
         for (i++; i <= n; i += i & -i)
             tree[i] += delta;
     }
 
-    // sum of elements 0..i
+    /**
+     * Sum of elements 0..i. O(log n).
+     * sum of elements 0..i
+     *
+     * @param i 0-based last index included
+     * @return the prefix sum
+     */
     int prefixSum(int i) const {
         int sum = 0;
         for (i++; i > 0; i -= i & -i)
@@ -30,7 +43,14 @@ public:
         return sum;
     }
 
-    // sum of elements l..r inclusive
+    /**
+     * Sum of elements l..r inclusive. O(log n).
+     * sum of elements l..r inclusive
+     *
+     * @param l 0-based first index
+     * @param r 0-based last index
+     * @return the range sum
+     */
     int rangeSum(int l, int r) const {
         return prefixSum(r) - (l > 0 ? prefixSum(l - 1) : 0);
     }

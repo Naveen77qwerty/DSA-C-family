@@ -13,11 +13,25 @@ int adj[MAX_V][MAX_V];
 int V;
 int visited[MAX_V];
 
+/**
+ * Adds an undirected edge between u and v.
+ *
+ * @param u one endpoint
+ * @param v the other endpoint
+ */
 void addEdge(int u, int v) {
   adj[u][v] = 1;
   adj[v][u] = 1;
 }
 
+/**
+ * DFS that reports a cycle when it meets a visited vertex other than its
+ * parent.
+ *
+ * @param u vertex to explore
+ * @param parent vertex we arrived from (-1 for the start)
+ * @return true if a cycle was found
+ */
 int dfsCycle(int u, int parent) {
   visited[u] = 1;
   for (int v = 0; v < V; v++) {
@@ -33,6 +47,13 @@ int dfsCycle(int u, int parent) {
   return 0;
 }
 
+/**
+ * BFS from start that reports a cycle when it meets a visited vertex other
+ * than the current vertex's parent.
+ *
+ * @param start vertex to begin from
+ * @return true if a cycle was found in this component
+ */
 int bfsCycle(int start) {
   int queue[MAX_V], parent[MAX_V];
   int front = 0, back = 0;
@@ -58,6 +79,11 @@ int bfsCycle(int start) {
   return 0;
 }
 
+/**
+ * Cycle check using DFS over every component. Time O(V + E).
+ *
+ * @return true if the graph contains a cycle
+ */
 int hasCycleDFS() {
   for (int i = 0; i < V; i++)
     visited[i] = 0;
@@ -67,6 +93,11 @@ int hasCycleDFS() {
   return 0;
 }
 
+/**
+ * Cycle check using BFS over every component. Time O(V + E).
+ *
+ * @return true if the graph contains a cycle
+ */
 int hasCycleBFS() {
   for (int i = 0; i < V; i++)
     visited[i] = 0;

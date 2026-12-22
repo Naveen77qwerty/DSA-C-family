@@ -8,11 +8,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/** Segment tree for range sums with point updates. */
 struct SegmentTree {
   int n;
   int *tree;  // 4n slots always suffices
 };
 
+/**
+ * Fills node (covering arr[lo..hi]) with the sum of its range, recursively.
+ * O(n).
+ *
+ * @param st the tree
+ * @param arr source array
+ * @param node index of the node being built
+ * @param lo first index covered
+ * @param hi last index covered
+ */
 void build(struct SegmentTree *st, int arr[], int node, int lo, int hi) {
   if (lo == hi) {
     st->tree[node] = arr[lo];
@@ -24,6 +35,13 @@ void build(struct SegmentTree *st, int arr[], int node, int lo, int hi) {
   st->tree[node] = st->tree[2 * node + 1] + st->tree[2 * node + 2];
 }
 
+/**
+ * Allocates and builds a segment tree over arr.
+ *
+ * @param arr source array
+ * @param n number of elements
+ * @return the new tree
+ */
 struct SegmentTree *createSegmentTree(int arr[], int n) {
   struct SegmentTree *st = malloc(sizeof(struct SegmentTree));
   st->n = n;
@@ -32,7 +50,18 @@ struct SegmentTree *createSegmentTree(int arr[], int n) {
   return st;
 }
 
-// sum over arr[l..r]
+/**
+ * Sum over arr[l..r]. O(log n).
+ * sum over arr[l..r]
+ *
+ * @param st the tree
+ * @param node index of the node being visited
+ * @param lo first index node covers
+ * @param hi last index node covers
+ * @param l first index of the query
+ * @param r last index of the query
+ * @return the range sum
+ */
 int query(struct SegmentTree *st, int node, int lo, int hi, int l, int r) {
   if (r < lo || hi < l)
     return 0;  // no overlap
@@ -43,7 +72,18 @@ int query(struct SegmentTree *st, int node, int lo, int hi, int l, int r) {
          query(st, 2 * node + 2, mid + 1, hi, l, r);
 }
 
-// set arr[idx] = value
+/**
+ * Sets arr[idx] = value and refreshes the sums on the path to the root. O(log
+ * n).
+ * set arr[idx] = value
+ *
+ * @param st the tree
+ * @param node index of the node being visited
+ * @param lo first index node covers
+ * @param hi last index node covers
+ * @param idx index to change
+ * @param value new value
+ */
 void update(struct SegmentTree *st, int node, int lo, int hi, int idx, int value) {
   if (lo == hi) {
     st->tree[node] = value;

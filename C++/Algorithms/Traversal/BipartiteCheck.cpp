@@ -11,6 +11,7 @@
 #include <vector>
 using namespace std;
 
+/** Undirected graph that can test whether it is bipartite. */
 class Graph {
     int V;
     vector<vector<int>> adj;
@@ -18,12 +19,25 @@ class Graph {
 public:
     Graph(int V) : V(V), adj(V) {}
 
+    /**
+     * Adds an undirected edge between u and v.
+     *
+     * @param u one endpoint
+     * @param v the other endpoint
+     */
     void addEdge(int u, int v) {
         adj[u].push_back(v);
         adj[v].push_back(u);
     }
 
-    // color[i] is -1 (uncoloured), 0 or 1 afterwards
+    /**
+     * Two-colours the graph with BFS from every unvisited vertex. Time O(V +
+     * E).
+     * color[i] is -1 (uncoloured), 0 or 1 afterwards
+     *
+     * @param color output vertex colours, 0 or 1
+     * @return true if the graph is bipartite
+     */
     bool isBipartite(vector<int> &color) {
         color.assign(V, -1);
 

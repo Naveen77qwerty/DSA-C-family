@@ -10,6 +10,13 @@
 #include <vector>
 using namespace std;
 
+/**
+ * Builds the longest-proper-prefix-that-is-also-a-suffix table for every
+ * prefix of the pattern. Time O(m).
+ *
+ * @param pattern pattern being searched for
+ * @return the LPS table
+ */
 vector<int> buildLPS(const string &pattern) {
     int m = pattern.size();
     vector<int> lps(m, 0);
@@ -28,7 +35,14 @@ vector<int> buildLPS(const string &pattern) {
     return lps;
 }
 
-// returns every index where pattern occurs in text
+/**
+ * Finds every occurrence of pattern in text. Time O(n + m).
+ * returns every index where pattern occurs in text
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return start index of every match, in increasing order
+ */
 vector<int> kmpSearch(const string &text, const string &pattern) {
     vector<int> matches;
     int n = text.size(), m = pattern.size();

@@ -10,6 +10,7 @@
 #include <vector>
 using namespace std;
 
+/** Directed graph with Tarjan's strongly-connected-components search. */
 class Graph {
     int V;
     vector<vector<int>> adj;
@@ -18,6 +19,12 @@ class Graph {
     stack<int> st;
     int timer = 0, sccCount = 0;
 
+    /**
+     * DFS that assigns discovery/low-link values and pops a full SCC whenever
+     * low-link equals discovery time.
+     *
+     * @param u vertex to explore
+     */
     void dfs(int u) {
         disc[u] = low[u] = ++timer;  // 0 means "unvisited", so start times at 1
         st.push(u);
@@ -51,8 +58,18 @@ class Graph {
 public:
     Graph(int V) : V(V), adj(V), disc(V, 0), low(V, 0), onStack(V, false) {}
 
+    /**
+     * Adds a directed edge from u to v.
+     *
+     * @param u source vertex
+     * @param v destination vertex
+     */
     void addEdge(int u, int v) { adj[u].push_back(v); }
 
+    /**
+     * Starts a DFS from every unvisited vertex and prints every strongly
+     * connected component. Time O(V + E).
+     */
     void findSCCs() {
         for (int i = 0; i < V; i++)
             if (!disc[i])

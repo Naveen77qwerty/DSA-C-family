@@ -14,11 +14,22 @@ int adj[MAX_V][MAX_V];
 int color[MAX_V];  // -1 = uncoloured, otherwise 0 or 1
 int V;
 
+/**
+ * Adds an undirected edge between u and v.
+ *
+ * @param u one endpoint
+ * @param v the other endpoint
+ */
 void addEdge(int u, int v) {
   adj[u][v] = 1;
   adj[v][u] = 1;
 }
 
+/**
+ * Two-colours the graph with BFS from every unvisited vertex. Time O(V + E).
+ *
+ * @return true if the graph is bipartite
+ */
 int isBipartite() {
   for (int i = 0; i < V; i++)
     color[i] = -1;

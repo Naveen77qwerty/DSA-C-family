@@ -8,11 +8,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/** Fenwick (binary indexed) tree for prefix sums with point updates. */
 struct Fenwick {
   int n;
   int *tree;
 };
 
+/**
+ * Creates a zero-filled Fenwick tree over n elements.
+ *
+ * @param n number of elements
+ * @return the new tree
+ */
 struct Fenwick *createFenwick(int n) {
   struct Fenwick *f = malloc(sizeof(struct Fenwick));
   f->n = n;
@@ -20,13 +27,27 @@ struct Fenwick *createFenwick(int n) {
   return f;
 }
 
-// add delta to element i
+/**
+ * Adds delta to element i. O(log n).
+ * add delta to element i
+ *
+ * @param f the tree
+ * @param i 0-based element index
+ * @param delta amount to add
+ */
 void update(struct Fenwick *f, int i, int delta) {
   for (i++; i <= f->n; i += i & -i)
     f->tree[i] += delta;
 }
 
-// sum of elements 0..i
+/**
+ * Sum of elements 0..i. O(log n).
+ * sum of elements 0..i
+ *
+ * @param f the tree
+ * @param i 0-based last index included
+ * @return the prefix sum
+ */
 int prefixSum(struct Fenwick *f, int i) {
   int sum = 0;
   for (i++; i > 0; i -= i & -i)
@@ -34,7 +55,15 @@ int prefixSum(struct Fenwick *f, int i) {
   return sum;
 }
 
-// sum of elements l..r inclusive
+/**
+ * Sum of elements l..r inclusive. O(log n).
+ * sum of elements l..r inclusive
+ *
+ * @param f the tree
+ * @param l 0-based first index
+ * @param r 0-based last index
+ * @return the range sum
+ */
 int rangeSum(struct Fenwick *f, int l, int r) {
   return prefixSum(f, r) - (l > 0 ? prefixSum(f, l - 1) : 0);
 }

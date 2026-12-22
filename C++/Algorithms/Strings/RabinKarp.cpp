@@ -13,6 +13,14 @@ using namespace std;
 const int BASE = 256;   // size of the alphabet
 const int PRIME = 101;  // modulus, small prime keeps the demo easy to follow
 
+/**
+ * Finds every occurrence of pattern in text using a rolling hash. Average O(n
+ * + m), worst case O(n * m).
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return start index of every match, in increasing order
+ */
 vector<int> rabinKarp(const string &text, const string &pattern) {
     vector<int> matches;
     int n = text.size(), m = pattern.size();

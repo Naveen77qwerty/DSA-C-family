@@ -8,6 +8,14 @@
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * Builds the longest-proper-prefix-that-is-also-a-suffix table for every
+ * prefix of the pattern. Time O(m).
+ *
+ * @param pattern pattern being searched for
+ * @param m pattern length
+ * @param lps output table, lps[i] = LPS length of pattern[0..i]
+ */
 void buildLPS(const char *pattern, int m, int lps[]) {
   int len = 0;  // length of the current matching prefix-suffix
   lps[0] = 0;
@@ -24,7 +32,14 @@ void buildLPS(const char *pattern, int m, int lps[]) {
   }
 }
 
-// prints every index where pattern occurs in text; returns the count
+/**
+ * Finds every occurrence of pattern in text. Time O(n + m).
+ * prints every index where pattern occurs in text; returns the count
+ *
+ * @param text text to search in
+ * @param pattern pattern to find
+ * @return number of matches found (each start index is also printed)
+ */
 int kmpSearch(const char *text, const char *pattern) {
   int n = strlen(text), m = strlen(pattern);
   if (m == 0 || m > n)

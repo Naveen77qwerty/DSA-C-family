@@ -15,8 +15,20 @@ int disc[MAX_V], low[MAX_V], onStack[MAX_V];
 int stack[MAX_V], top = -1;
 int timer = 0, sccCount = 0;
 
+/**
+ * Adds a directed edge from u to v.
+ *
+ * @param u source vertex
+ * @param v destination vertex
+ */
 void addEdge(int u, int v) { adj[u][v] = 1; }
 
+/**
+ * DFS that assigns discovery/low-link values and pops a full SCC whenever
+ * low-link equals discovery time.
+ *
+ * @param u vertex to explore
+ */
 void dfs(int u) {
   disc[u] = low[u] = ++timer;  // 0 means "unvisited", so start times at 1
   stack[++top] = u;

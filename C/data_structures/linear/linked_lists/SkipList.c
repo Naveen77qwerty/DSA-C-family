@@ -11,22 +11,35 @@
 
 #define MAX_LEVEL 6
 
+/** Skip list node: a key plus one forward pointer per level it appears on. */
 struct Node {
   int key;
   struct Node *next[MAX_LEVEL];  // next[i] = following node on level i
 };
 
+/** Skip list of ints: sorted, no duplicates, expected O(log n) operations. */
 struct SkipList {
   struct Node *head;  // sentinel, holds no real key
   int level;          // highest level currently in use (0-based)
 };
 
+/**
+ * Allocates a node holding key with all forward pointers empty.
+ *
+ * @param key key to store
+ * @return the new node
+ */
 struct Node *createNode(int key) {
   struct Node *n = calloc(1, sizeof(struct Node));
   n->key = key;
   return n;
 }
 
+/**
+ * Creates an empty skip list (just the sentinel head).
+ *
+ * @return the new list
+ */
 struct SkipList *createSkipList() {
   struct SkipList *sl = malloc(sizeof(struct SkipList));
   sl->head = createNode(0);
@@ -34,7 +47,12 @@ struct SkipList *createSkipList() {
   return sl;
 }
 
-// flip a coin until tails: P(level >= k) = 0.5^k
+/**
+ * Picks a random tower height: each extra level has probability 1/2.
+ * flip a coin until tails: P(level >= k) = 0.5^k
+ *
+ * @return level in [0, MAX_LEVEL - 1]
+ */
 int randomLevel() {
   int lvl = 0;
   while (rand() % 2 == 0 && lvl < MAX_LEVEL - 1)
@@ -42,6 +60,13 @@ int randomLevel() {
   return lvl;
 }
 
+/**
+ * Looks for key. Expected O(log n).
+ *
+ * @param sl the list
+ * @param key key to find
+ * @return true if the key is present
+ */
 int search(struct SkipList *sl, int key) {
   struct Node *cur = sl->head;
   for (int i = sl->level; i >= 0; i--)
@@ -51,6 +76,12 @@ int search(struct SkipList *sl, int key) {
   return cur && cur->key == key;
 }
 
+/**
+ * Inserts key (ignored if it already exists). Expected O(log n).
+ *
+ * @param sl the list
+ * @param key key to insert
+ */
 void insert(struct SkipList *sl, int key) {
   // update[i] = last node before the insertion point on level i
   struct Node *update[MAX_LEVEL];
@@ -79,6 +110,13 @@ void insert(struct SkipList *sl, int key) {
   }
 }
 
+/**
+ * Removes key. Expected O(log n).
+ *
+ * @param sl the list
+ * @param key key to remove
+ * @return true if the key was found and removed
+ */
 int delete(struct SkipList *sl, int key) {
   struct Node *update[MAX_LEVEL];
   struct Node *cur = sl->head;
@@ -105,6 +143,11 @@ int delete(struct SkipList *sl, int key) {
   return 1;
 }
 
+/**
+ * Prints every level, top lane first.
+ *
+ * @param sl the list
+ */
 void display(struct SkipList *sl) {
   for (int i = sl->level; i >= 0; i--) {
     printf("Level %d:", i);

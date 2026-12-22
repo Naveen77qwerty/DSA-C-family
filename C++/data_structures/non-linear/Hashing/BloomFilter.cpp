@@ -12,12 +12,19 @@
 #include <string>
 using namespace std;
 
+/** Fixed-size Bloom filter for strings (no false negatives, some false positives). */
 class BloomFilter {
     static const size_t BITS = 256;
     static const int NUM_HASHES = 3;
     bitset<BITS> bits;
 
-    // djb2
+    /**
+     * First base hash (djb2).
+     * djb2
+     *
+     * @param s string to hash
+     * @return hash value
+     */
     static size_t hash1(const string &s) {
         size_t h = 5381;
         for (unsigned char c : s)
@@ -25,7 +32,14 @@ class BloomFilter {
         return h;
     }
 
-    // FNV-1a
+    /**
+     * Second base hash (FNV-1a), forced odd so it never stalls the double
+     * hashing.
+     * FNV-1a
+     *
+     * @param s string to hash
+     * @return hash value
+     */
     static size_t hash2(const string &s) {
         size_t h = 2166136261UL;
         for (unsigned char c : s) {
@@ -36,12 +50,24 @@ class BloomFilter {
     }
 
 public:
+    /**
+     * Adds an item by setting its NUM_HASHES bits.
+     *
+     * @param item string to add
+     */
     void add(const string &item) {
         size_t h1 = hash1(item), h2 = hash2(item);
         for (int i = 0; i < NUM_HASHES; i++)
             bits.set((h1 + i * h2) % BITS);
     }
 
+    /**
+     * Membership test: false means definitely absent, true means probably
+     * present.
+     *
+     * @param item string to test
+     * @return false if any of the item's bits is clear
+     */
     bool mightContain(const string &item) const {
         size_t h1 = hash1(item), h2 = hash2(item);
         for (int i = 0; i < NUM_HASHES; i++)
